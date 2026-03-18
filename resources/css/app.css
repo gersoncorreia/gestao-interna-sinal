@@ -1,0 +1,122 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-primary: #FABB18;
+    /* Sinal Logo Yellow */
+    --color-secondary: #82868b;
+    --color-success: #28c76f;
+    --color-danger: #ea5455;
+    --color-warning: #ff9f43;
+    --color-info: #17a2b8;
+
+    /* Dynamic Theme Colors */
+    --bg-main: var(--color-bg-light);
+    --bg-card: var(--color-card-light);
+    --border-main: var(--color-border-light);
+    --text-main: var(--color-text-dark);
+    --text-muted: var(--color-text-muted-light);
+
+    --color-bg-light: #f8f7fa;
+    --color-card-light: #ffffff;
+    --color-border-light: #dbdade;
+    --color-text-dark: #444050;
+    --color-text-muted-light: #6f6b7d;
+
+    --color-bg-dark: #25293c;
+    --color-card-dark: #2f3349;
+    --color-border-dark: #434968;
+    --color-text-muted-dark: #b6bee3;
+}
+
+[class~="dark"] {
+    --bg-main: var(--color-bg-dark);
+    --bg-card: var(--color-card-dark);
+    --border-main: var(--color-border-dark);
+    --text-main: #cfd3ec;
+    --text-muted: var(--color-text-muted-dark);
+}
+
+@layer base {
+    body {
+        @apply bg-[var(--bg-main)] text-[var(--text-main)] transition-colors duration-300;
+    }
+}
+
+.card-v {
+    @apply bg-[var(--bg-card)] border border-[var(--border-main)] rounded-lg shadow-sm overflow-hidden transition-colors duration-300;
+}
+
+.btn-primary {
+    @apply bg-primary hover:opacity-90 text-white px-4 py-2 rounded-md font-medium transition duration-150 ease-in-out shadow-sm;
+}
+
+.modal-overlay {
+    @apply fixed inset-0 bg-black/60 backdrop-blur-md z-[200] flex items-center justify-center p-4 transition-all duration-300;
+}
+
+.modal-content {
+    @apply relative z-[210] bg-[var(--bg-card)] border border-[var(--border-main)] rounded-xl shadow-2xl w-full max-w-6xl max-h-[80vh] flex flex-col overflow-hidden transform transition-all duration-300;
+}
+
+.modal-sticky-header {
+    @apply sticky top-0 z-[220] bg-[var(--bg-card)] border-b border-[var(--border-main)] py-4 px-6 flex justify-between items-center shadow-md transition-colors;
+}
+
+.modal-body {
+    @apply flex-grow overflow-y-auto p-6;
+}
+
+.modal-footer {
+    @apply sticky bottom-0 z-[220] bg-[var(--bg-card)] border-t border-[var(--border-main)] py-4 px-6 flex justify-end gap-3 transition-colors;
+    box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* Custom Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes zoomIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 0.4s ease-out forwards;
+}
+
+.animate-zoom-in {
+    animation: zoomIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Page Transition Wrapper */
+.page-transition {
+    @apply opacity-0 translate-y-4 transition-all duration-500 ease-out;
+}
+
+.page-transition.page-ready {
+    @apply opacity-100 translate-y-0;
+}
