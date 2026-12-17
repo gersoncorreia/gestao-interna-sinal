@@ -91,4 +91,32 @@ class LandingAndNewLayoutTest extends TestCase
             ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
             ->assertSee('<urlset', false);
     }
+
+    #[Test]
+    public function crm_pipeline_renders_4_per_row_grid_and_opens_lead_detail_modal(): void
+    {
+        $owner = User::where('email', 'administracao@sinalac.com.br')->firstOrFail();
+        $lead = Lead::where('company_id', $owner->company_id)->firstOrFail();
+
+        $this->actingAs($owner)
+            ->get(route('crm.index'))
+            ->assertOk()
+            ->assertSee('xl:grid-cols-4', false)
+            ->assertSee('Oportunidades Perdidas');
+
+        \Livewire\Livewire::actingAs($owner)
+            ->test(\App\Livewire\Crm\Index::class)
+            ->call('openLeadModal', $lead->id)
+            ->assertSet('selectedLeadId', $lead->id)
+            ->set('editStage', 'aguardando_decisao')
+            ->set('editEstimatedValue', 75000.00)
+            ->call('updateSelectedLead')
+            ->assertSet('selectedLeadId', null);
+
+        $this->assertDatabaseHas('leads', [
+            'id' => $lead->id,
+            'stage' => 'aguardando_decisao',
+            'estimated_value' => 75000.00,
+        ]);
+    }
 }
