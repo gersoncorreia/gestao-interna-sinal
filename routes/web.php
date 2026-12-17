@@ -29,14 +29,23 @@ use App\Livewire\Technical\OsShow as TechnicalOsShow;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-// Landing Page Institucional Pública (Gerenciada pelo CMS no Dashboard)
+// Landing Pages Institucionais Públicas (3 Páginas Gerenciadas pelo CMS no Dashboard)
 Route::get('/', [LandingController::class, 'home'])->name('landing.home');
+Route::get('/sinalizacao', [LandingController::class, 'sinalizacao'])->name('landing.sinalizacao');
+Route::get('/grafica', [LandingController::class, 'grafica'])->name('landing.grafica');
 Route::post('/contato-orcamento', [LandingController::class, 'submitLead'])->middleware('throttle:5,1')->name('landing.lead');
 Route::post('/rastrear-pedido', [LandingController::class, 'lookupTracking'])->middleware('throttle:10,1')->name('landing.track');
 Route::get('/sitemap.xml', function () {
+    $lastmod = now()->toAtomString();
+    $urls = [
+        [route('landing.home'), '1.0'],
+        [route('landing.sinalizacao'), '0.9'],
+        [route('landing.grafica'), '0.9'],
+    ];
+    $entries = collect($urls)->map(fn ($u) => '<url><loc>' . e($u[0]) . '</loc><lastmod>' . $lastmod . '</lastmod><changefreq>weekly</changefreq><priority>' . $u[1] . '</priority></url>')->implode('');
     $xml = '<?xml version="1.0" encoding="UTF-8"?>'
         . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        . '<url><loc>' . e(url('/')) . '</loc><lastmod>' . now()->toAtomString() . '</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>'
+        . $entries
         . '</urlset>';
 
     return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);

@@ -26,7 +26,21 @@ class LandingAndNewLayoutTest extends TestCase
     {
         $this->get(route('landing.home'))
             ->assertOk()
-            ->assertSee('Placas de Sinalização Vertical');
+            ->assertSee('01. Sinalização')
+            ->assertSee('02. Gráfica')
+            ->assertSee('data-hero-slider', false);
+
+        $this->get(route('landing.sinalizacao'))
+            ->assertOk()
+            ->assertSee('Placas de Sinalização Vertical')
+            ->assertSee('Sinalização Horizontal')
+            ->assertSee('data-hero-slider', false);
+
+        $this->get(route('landing.grafica'))
+            ->assertOk()
+            ->assertSee('Impressão Digital em Grandes Formatos')
+            ->assertSee('Fachadas em ACM')
+            ->assertSee('data-hero-slider', false);
 
         $this->post(route('landing.lead'), [
             'name' => 'Eng. Roberto Mendes',
@@ -56,8 +70,16 @@ class LandingAndNewLayoutTest extends TestCase
         $this->actingAs($manager)->get(route('admin.site-cms.index'))->assertForbidden();
         $this->actingAs($prod1)->get(route('admin.site-cms.index'))->assertForbidden();
 
-        LandingSetting::first()->update(['hero_title' => 'Título Editado pelo CMS Ao Vivo']);
-        $this->get(route('landing.home'))->assertOk()->assertSee('Título Editado pelo CMS Ao Vivo');
+        // Testa adição de novo slide no Hero Slider da aba Gráfica via CMS
+        \Livewire\Livewire::actingAs($owner)
+            ->test(\App\Livewire\Admin\SiteCms\Index::class)
+            ->call('switchTab', 'grafica')
+            ->set('slideBadge', 'PROMOÇÃO GRÁFICA')
+            ->set('slideTitle', 'Slide Criado no CMS Ao Vivo')
+            ->set('slideDescription', 'Impressão digital de alta definição gerenciada pelo painel.')
+            ->call('saveSlide');
+
+        $this->get(route('landing.grafica'))->assertOk()->assertSee('Slide Criado no CMS Ao Vivo');
     }
 
     #[Test]
@@ -84,12 +106,15 @@ class LandingAndNewLayoutTest extends TestCase
         $response->assertSee('name="twitter:card" content="summary_large_image"', false);
         $response->assertSee('application/ld+json', false);
         $response->assertSee('LocalBusiness', false);
-        $response->assertSee('FAQPage', false);
+
+        $this->get(route('landing.sinalizacao'))->assertOk()->assertSee('FAQPage', false);
 
         $this->get('/sitemap.xml')
             ->assertOk()
             ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
-            ->assertSee('<urlset', false);
+            ->assertSee('<urlset', false)
+            ->assertSee('/sinalizacao', false)
+            ->assertSee('/grafica', false);
     }
 
     #[Test]
