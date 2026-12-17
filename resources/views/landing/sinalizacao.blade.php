@@ -75,7 +75,7 @@
             </div>
 
             <div class="lg:col-span-7 reveal-right">
-                <div id="sim-stage" class="relative rounded-md border border-white/15 p-8 sm:p-12 min-h-[300px] flex flex-col items-center justify-center gap-6 transition-all duration-500"
+                <div id="sim-stage" class="relative rounded-md border border-white/15 px-5 pt-14 pb-8 sm:p-12 min-h-[300px] flex flex-col items-center justify-center gap-6 transition-all duration-500"
                      style="background: radial-gradient(circle at 50% 45%, rgba(250,187,24,0.25), #06070A 74%);">
                     <span id="sim-status-label" class="absolute top-4 left-4 text-[10px] font-mono uppercase tracking-widest text-zinc-300 bg-black/50 px-2.5 py-1 rounded border border-white/10">
                         MODO NOTURNO · INCIDÊNCIA DE FAROL ALTO
@@ -84,7 +84,7 @@
                     <div class="flex flex-wrap items-end justify-center gap-6 sm:gap-10 mt-6">
                         {{-- R-1 PARE — Padrão CONTRAN / MBST (Octógono regular com orla branca contínua nos 8 lados) --}}
                         <div class="flex flex-col items-center">
-                            <div id="sign-r1" class="w-32 h-32 sm:w-40 sm:h-40 transition-all duration-300"
+                            <div id="sign-r1" class="w-24 h-24 sm:w-36 sm:h-36 transition-all duration-300"
                                  style="filter: brightness(1.15) drop-shadow(0 0 24px rgba(220,38,38,0.65));">
                                 <svg viewBox="0 0 200 200" class="w-full h-full" role="img" aria-label="Placa R-1 PARE padrão CONTRAN">
                                     <defs>
@@ -112,7 +112,7 @@
 
                         {{-- R-19 80 km/h — Padrão CONTRAN / MBST (Orla vermelha proporcional + km/h minúsculo oficial) --}}
                         <div class="flex flex-col items-center">
-                            <div id="sign-r19" class="w-32 h-32 sm:w-40 sm:h-40 transition-all duration-300"
+                            <div id="sign-r19" class="w-24 h-24 sm:w-36 sm:h-36 transition-all duration-300"
                                  style="filter: brightness(1.15) drop-shadow(0 0 22px rgba(255,255,255,0.55));">
                                 <svg viewBox="0 0 200 200" class="w-full h-full" role="img" aria-label="Placa R-19 80 km/h padrão CONTRAN">
                                     <defs>
@@ -140,7 +140,7 @@
 
                         {{-- A-2b Curva à Direita — Padrão CONTRAN / MBST (Losango Amarelo Refletivo + Orla Preta) --}}
                         <div class="flex flex-col items-center">
-                            <div id="sign-a2b" class="w-32 h-32 sm:w-40 sm:h-40 transition-all duration-300"
+                            <div id="sign-a2b" class="w-24 h-24 sm:w-36 sm:h-36 transition-all duration-300"
                                  style="filter: brightness(1.15) drop-shadow(0 0 24px rgba(250,187,24,0.6));">
                                 <svg viewBox="0 0 200 200" class="w-full h-full" role="img" aria-label="Placa A-2b Curva à Direita padrão CONTRAN">
                                     <defs>

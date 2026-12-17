@@ -6,20 +6,20 @@
             <h1 class="text-2xl font-black text-[var(--text-main)]">CRM — Pipeline de Oportunidades</h1>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3">
-            <div class="relative">
+        <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+            <div class="relative w-full sm:w-64">
                 <input
                     wire:model.live.debounce.300ms="search"
                     type="text"
                     placeholder="Buscar lead, empresa, UF..."
-                    class="w-60 rounded-lg bg-[var(--bg-card)] border border-[var(--border-main)] pl-3 pr-8 py-2 text-xs text-[var(--text-main)] focus:outline-none focus:border-primary"
+                    class="w-full rounded-lg bg-[var(--bg-card)] border border-[var(--border-main)] pl-3 pr-8 py-2 text-xs text-[var(--text-main)] focus:outline-none focus:border-primary"
                 >
                 @if ($search !== '')
                     <button wire:click="$set('search', '')" type="button" class="absolute right-2.5 top-2 text-xs text-[var(--text-muted)] hover:text-[var(--text-main)]">✕</button>
                 @endif
             </div>
 
-            <div class="hidden sm:flex items-center gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
                 <div class="px-3 py-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-main)]">
                     <span class="text-[var(--text-muted)]">Em aberto:</span>
                     <strong class="text-[var(--text-main)] ml-1">{{ $metrics['open_count'] }}</strong>

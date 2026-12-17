@@ -45,7 +45,7 @@
         </div>
 
         {{-- MOSAICO FOTOGRÁFICO PURO (FULL-BLEED, SOMENTE IMAGEM + LEGENDA CURTA) --}}
-        <div class="grid grid-cols-1 md:grid-cols-12 auto-rows-[240px] sm:auto-rows-[270px] gap-3.5">
+        <div class="grid grid-cols-1 md:grid-cols-12 auto-rows-[210px] sm:auto-rows-[260px] gap-3.5">
             @foreach ($items as $idx => $item)
                 @php
                     $catLabel = $item->badge ?: ($pageKey === 'sinalizacao' ? 'Sinalização' : 'Gráfica');
@@ -72,8 +72,8 @@
                     {{-- Gradiente editorial sutil apenas na borda inferior --}}
                     <div class="absolute inset-0 bg-gradient-to-t from-[#0B0C0F]/90 via-[#0B0C0F]/15 to-transparent opacity-80 group-hover:opacity-95 transition-opacity duration-300"></div>
 
-                    {{-- Ícone discreto de ampliar no canto superior direito --}}
-                    <span class="absolute top-3.5 right-3.5 w-9 h-9 rounded-md bg-[#0B0C0F]/75 border border-white/20 text-white group-hover:bg-[#FABB18] group-hover:text-[#0B0C0F] group-hover:border-[#FABB18] flex items-center justify-center text-sm opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-300">
+                    {{-- Ícone discreto de ampliar (sempre visível em touch mobile, hover no desktop) --}}
+                    <span class="absolute top-3.5 right-3.5 w-10 h-10 rounded-md bg-[#0B0C0F]/75 border border-white/20 text-white group-hover:bg-[#FABB18] group-hover:text-[#0B0C0F] group-hover:border-[#FABB18] flex items-center justify-center text-sm opacity-90 md:opacity-0 md:group-hover:opacity-100 md:translate-y-1 md:group-hover:translate-y-0 transition-all duration-300">
                         ⤢
                     </span>
 

@@ -163,8 +163,8 @@
         @yield('content')
     </main>
 
-    <!-- RODAPÉ EDITORIAL -->
-    <footer class="bg-[#0B0C0F] text-zinc-500 border-t border-white/10 py-10">
+    <!-- RODAPÉ EDITORIAL (COM RESPIRO EXTRA NO MOBILE PARA O BOTÃO WHATSAPP) -->
+    <footer class="bg-[#0B0C0F] text-zinc-500 border-t border-white/10 pt-10 pb-24 sm:pb-10">
         <div class="max-w-[1400px] mx-auto px-5 sm:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
             <div class="flex flex-wrap items-center gap-3 text-center md:text-left">
                 <strong class="text-white font-display">{{ $setting->brand_name }}</strong>
@@ -182,14 +182,14 @@
         </div>
     </footer>
 
-    <!-- BOTÃO FLUTUANTE WHATSAPP (ÍCONE OFICIAL PULSANTE) -->
+    <!-- BOTÃO FLUTUANTE WHATSAPP (ÍCONE OFICIAL PULSANTE — COMPACTO NO MOBILE) -->
     @if ($setting->featureEnabled('show_whatsapp_float') && $setting->whatsapp_number)
         <a href="{{ $setting->whatsappUrl() }}" target="_blank" rel="noopener noreferrer" aria-label="Falar no WhatsApp"
            title="Falar no WhatsApp"
-           class="fixed bottom-6 right-6 z-50 group flex items-center justify-center w-16 h-16 rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_rgba(37,211,102,0.55)] hover:scale-110 active:scale-95 transition-transform duration-300">
+           class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 group flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_rgba(37,211,102,0.55)] hover:scale-110 active:scale-95 transition-transform duration-300">
             <span class="absolute inset-0 rounded-full bg-[#25D366] animate-ping opacity-40 pointer-events-none"></span>
             <span class="absolute -inset-1.5 rounded-full border-2 border-[#25D366]/45 animate-pulse pointer-events-none"></span>
-            <svg class="relative w-8 h-8 fill-current" viewBox="0 0 32 32" aria-hidden="true">
+            <svg class="relative w-7 h-7 sm:w-8 sm:h-8 fill-current" viewBox="0 0 32 32" aria-hidden="true">
                 <path d="M16.002 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.26.59 4.46 1.71 6.4L3.2 28.8l6.58-1.73a12.74 12.74 0 0 0 6.22 1.62h.01c7.06 0 12.8-5.74 12.8-12.8 0-3.42-1.33-6.63-3.75-9.05A12.72 12.72 0 0 0 16.002 3.2zm0 23.33h-.01a10.6 10.6 0 0 1-5.41-1.48l-.39-.23-3.9 1.02 1.04-3.8-.25-.4a10.56 10.56 0 0 1-1.63-5.64c0-5.85 4.76-10.61 10.61-10.61 2.83 0 5.5 1.1 7.5 3.1a10.55 10.55 0 0 1 3.11 7.51c0 5.85-4.76 10.61-10.61 10.61zm5.82-7.95c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.89-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66s1.15 3.09 1.31 3.3c.16.21 2.26 3.45 5.48 4.84.77.33 1.36.53 1.83.68.77.24 1.47.21 2.02.13.62-.09 1.89-.77 2.16-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z"/>
             </svg>
         </a>
@@ -295,6 +295,19 @@
                     zone.addEventListener('mouseenter', stopAuto);
                     zone.addEventListener('mouseleave', startAuto);
                 });
+
+                // Suporte a gesto Touch Swipe (arrastar esquerda/direita no celular e tablet)
+                let touchStartX = 0;
+                root.addEventListener('touchstart', (e) => {
+                    touchStartX = e.changedTouches[0].screenX;
+                }, { passive: true });
+                root.addEventListener('touchend', (e) => {
+                    const diff = e.changedTouches[0].screenX - touchStartX;
+                    if (Math.abs(diff) > 45) {
+                        goTo(diff < 0 ? current + 1 : current - 1);
+                        startAuto();
+                    }
+                }, { passive: true });
 
                 goTo(0);
                 startAuto();
@@ -416,6 +429,18 @@
                 lbNext?.addEventListener('click', () => openLightbox(currentIdx + 1));
                 lbClose.forEach((el) => el.addEventListener('click', closeLightbox));
                 lightbox?.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+
+                // Touch Swipe no Lightbox para navegar entre fotos no celular/tablet
+                let lbTouchStartX = 0;
+                lightbox?.addEventListener('touchstart', (e) => {
+                    lbTouchStartX = e.changedTouches[0].screenX;
+                }, { passive: true });
+                lightbox?.addEventListener('touchend', (e) => {
+                    const diff = e.changedTouches[0].screenX - lbTouchStartX;
+                    if (Math.abs(diff) > 45) {
+                        openLightbox(diff < 0 ? currentIdx + 1 : currentIdx - 1);
+                    }
+                }, { passive: true });
                 document.addEventListener('keydown', (e) => {
                     if (!lightbox || lightbox.classList.contains('hidden')) return;
                     if (e.key === 'Escape') closeLightbox();

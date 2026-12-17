@@ -7,7 +7,7 @@
     };
 @endphp
 
-<section data-hero-slider class="relative min-h-[84vh] bg-[#0B0C0F] text-white pt-32 md:pt-28 pb-14 flex flex-col justify-between overflow-hidden">
+<section data-hero-slider class="relative min-h-[84vh] bg-[#0B0C0F] text-white pt-36 md:pt-28 pb-14 flex flex-col justify-between overflow-hidden">
     <!-- Grade técnica sutil de fundo -->
     <div class="pointer-events-none absolute inset-0 opacity-[0.06]" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 64px 64px;"></div>
 
@@ -45,14 +45,14 @@
                         @endphp
                         <div data-slider-pause class="flex flex-wrap items-center gap-3 pt-2">
                             <a href="{{ $ctaUrl }}"
-                               class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-md bg-[#FABB18] text-[#0B0C0F] text-xs font-bold uppercase tracking-wider hover:bg-[#e7a90a] transition shadow-lg shadow-[#FABB18]/15 group">
+                               class="w-full sm:w-auto justify-center inline-flex items-center gap-2.5 px-6 py-3.5 rounded-md bg-[#FABB18] text-[#0B0C0F] text-xs font-bold uppercase tracking-wider hover:bg-[#e7a90a] transition shadow-lg shadow-[#FABB18]/15 group">
                                 <span>{{ $cleanCtaLabel }}</span>
                                 <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
                             </a>
 
                             @if ($ctaSecLabel && $ctaSecUrl)
                                 <a href="{{ $ctaSecUrl }}"
-                                   class="inline-flex items-center gap-2 px-6 py-3.5 rounded-md border border-white/20 bg-white/[0.04] text-white text-xs font-bold uppercase tracking-wider hover:border-[#FABB18] hover:text-[#FABB18] transition">
+                                   class="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-6 py-3.5 rounded-md border border-white/20 bg-white/[0.04] text-white text-xs font-bold uppercase tracking-wider hover:border-[#FABB18] hover:text-[#FABB18] transition">
                                     {{ $ctaSecLabel }}
                                 </a>
                             @endif
@@ -66,11 +66,11 @@
                 <div data-slider-pause class="flex items-center justify-between gap-4 mt-6 pt-4 border-t border-white/10 max-w-xl">
                     <div class="flex items-center gap-2">
                         <button type="button" data-slide-prev aria-label="Slide anterior"
-                                class="w-10 h-10 rounded-md border border-white/15 bg-white/[0.04] hover:border-[#FABB18] hover:text-[#FABB18] flex items-center justify-center text-sm transition cursor-pointer">
+                                class="w-11 h-11 rounded-md border border-white/15 bg-white/[0.04] hover:border-[#FABB18] hover:text-[#FABB18] flex items-center justify-center text-sm transition cursor-pointer">
                             ←
                         </button>
                         <button type="button" data-slide-next aria-label="Próximo slide"
-                                class="w-10 h-10 rounded-md border border-white/15 bg-white/[0.04] hover:border-[#FABB18] hover:text-[#FABB18] flex items-center justify-center text-sm transition cursor-pointer">
+                                class="w-11 h-11 rounded-md border border-white/15 bg-white/[0.04] hover:border-[#FABB18] hover:text-[#FABB18] flex items-center justify-center text-sm transition cursor-pointer">
                             →
                         </button>
                         <span data-slide-counter class="ml-2 text-xs font-mono tracking-widest text-zinc-400">
