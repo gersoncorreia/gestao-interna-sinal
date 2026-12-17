@@ -81,16 +81,84 @@
                         MODO NOTURNO · INCIDÊNCIA DE FAROL ALTO
                     </span>
 
-                    <div class="flex items-center justify-center gap-8 sm:gap-14 mt-4">
-                        <div id="sign-r1" class="w-28 h-28 sm:w-36 sm:h-36 flex items-center justify-center bg-red-600 border-4 border-white text-white font-display font-black text-2xl sm:text-3xl tracking-wider shadow-2xl transition-all duration-300"
-                             style="clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%); filter: brightness(1.15) drop-shadow(0 0 24px rgba(239,68,68,0.65));">
-                            PARE
+                    <div class="flex flex-wrap items-end justify-center gap-6 sm:gap-10 mt-6">
+                        {{-- R-1 PARE — Padrão CONTRAN / MBST (Octógono regular com orla branca contínua nos 8 lados) --}}
+                        <div class="flex flex-col items-center">
+                            <div id="sign-r1" class="w-32 h-32 sm:w-40 sm:h-40 transition-all duration-300"
+                                 style="filter: brightness(1.15) drop-shadow(0 0 24px rgba(220,38,38,0.65));">
+                                <svg viewBox="0 0 200 200" class="w-full h-full" role="img" aria-label="Placa R-1 PARE padrão CONTRAN">
+                                    <defs>
+                                        <pattern id="prism-r1" width="8" height="8" patternUnits="userSpaceOnUse">
+                                            <path d="M0 4 L4 0 L8 4 L4 8 Z" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.6"/>
+                                        </pattern>
+                                    </defs>
+                                    <!-- Borda externa vermelha -->
+                                    <polygon points="62,6 138,6 194,62 194,138 138,194 62,194 6,138 6,62" fill="#CC141B"/>
+                                    <!-- Orla branca contínua oficial nos 8 lados -->
+                                    <polygon points="65,13 135,13 187,65 187,135 135,187 65,187 13,135 13,65" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="miter"/>
+                                    <!-- Campo interno vermelho + textura microprismática -->
+                                    <polygon points="67,18 133,18 182,67 182,133 133,182 67,182 18,133 18,67" fill="#CC141B"/>
+                                    <polygon points="67,18 133,18 182,67 182,133 133,182 67,182 18,133 18,67" fill="url(#prism-r1)"/>
+                                    <!-- Parafusos de fixação sutis -->
+                                    <circle cx="100" cy="36" r="2.2" fill="rgba(255,255,255,0.45)"/>
+                                    <circle cx="100" cy="164" r="2.2" fill="rgba(255,255,255,0.45)"/>
+                                    <!-- Tipografia oficial PARE -->
+                                    <text x="100" y="117" text-anchor="middle" fill="#FFFFFF" font-family="'Arial Narrow', 'Roboto Condensed', Arial, sans-serif" font-weight="900" font-size="48" letter-spacing="1.5">PARE</text>
+                                </svg>
+                            </div>
+                            <div class="w-2.5 h-8 bg-gradient-to-r from-zinc-500 via-zinc-300 to-zinc-600 rounded-b-sm -mt-1"></div>
+                            <span class="mt-2 text-[10px] font-mono uppercase tracking-widest text-zinc-400">R-1 · Vermelho Tipo III</span>
                         </div>
 
-                        <div id="sign-r19" class="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-white border-[10px] border-red-600 flex flex-col items-center justify-center text-[#0B0C0F] shadow-2xl transition-all duration-300"
-                             style="filter: brightness(1.15) drop-shadow(0 0 22px rgba(255,255,255,0.55));">
-                            <span class="font-display font-black text-3xl sm:text-4xl leading-none">80</span>
-                            <span class="text-[10px] font-bold uppercase tracking-wider">km/h</span>
+                        {{-- R-19 80 km/h — Padrão CONTRAN / MBST (Orla vermelha proporcional + km/h minúsculo oficial) --}}
+                        <div class="flex flex-col items-center">
+                            <div id="sign-r19" class="w-32 h-32 sm:w-40 sm:h-40 transition-all duration-300"
+                                 style="filter: brightness(1.15) drop-shadow(0 0 22px rgba(255,255,255,0.55));">
+                                <svg viewBox="0 0 200 200" class="w-full h-full" role="img" aria-label="Placa R-19 80 km/h padrão CONTRAN">
+                                    <defs>
+                                        <pattern id="prism-r19" width="8" height="8" patternUnits="userSpaceOnUse">
+                                            <path d="M0 4 L4 0 L8 4 L4 8 Z" fill="none" stroke="rgba(0,0,0,0.05)" stroke-width="0.6"/>
+                                        </pattern>
+                                    </defs>
+                                    <!-- Filete externo branco + anel vermelho oficial CONTRAN -->
+                                    <circle cx="100" cy="100" r="94" fill="#FFFFFF"/>
+                                    <circle cx="100" cy="100" r="90" fill="#CC141B"/>
+                                    <!-- Campo interno branco refletivo -->
+                                    <circle cx="100" cy="100" r="69" fill="#FFFFFF"/>
+                                    <circle cx="100" cy="100" r="69" fill="url(#prism-r19)"/>
+                                    <!-- Parafusos sutis -->
+                                    <circle cx="100" cy="40" r="2" fill="rgba(0,0,0,0.2)"/>
+                                    <circle cx="100" cy="160" r="2" fill="rgba(0,0,0,0.2)"/>
+                                    <!-- Algarismo 80 + km/h (minúsculo conforme MBST) -->
+                                    <text x="100" y="108" text-anchor="middle" fill="#111111" font-family="'Arial Narrow', 'Roboto Condensed', Arial, sans-serif" font-weight="900" font-size="64" letter-spacing="-1">80</text>
+                                    <text x="100" y="138" text-anchor="middle" fill="#111111" font-family="Arial, sans-serif" font-weight="800" font-size="22" letter-spacing="0.5">km/h</text>
+                                </svg>
+                            </div>
+                            <div class="w-2.5 h-8 bg-gradient-to-r from-zinc-500 via-zinc-300 to-zinc-600 rounded-b-sm -mt-1"></div>
+                            <span class="mt-2 text-[10px] font-mono uppercase tracking-widest text-zinc-400">R-19 · Branco Tipo III</span>
+                        </div>
+
+                        {{-- A-2b Curva à Direita — Padrão CONTRAN / MBST (Losango Amarelo Refletivo + Orla Preta) --}}
+                        <div class="flex flex-col items-center">
+                            <div id="sign-a2b" class="w-32 h-32 sm:w-40 sm:h-40 transition-all duration-300"
+                                 style="filter: brightness(1.15) drop-shadow(0 0 24px rgba(250,187,24,0.6));">
+                                <svg viewBox="0 0 200 200" class="w-full h-full" role="img" aria-label="Placa A-2b Curva à Direita padrão CONTRAN">
+                                    <defs>
+                                        <pattern id="prism-a2b" width="8" height="8" patternUnits="userSpaceOnUse">
+                                            <path d="M0 4 L4 0 L8 4 L4 8 Z" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.6"/>
+                                        </pattern>
+                                    </defs>
+                                    <g transform="rotate(45 100 100)">
+                                        <rect x="34" y="34" width="132" height="132" rx="12" fill="#F5B800"/>
+                                        <rect x="41" y="41" width="118" height="118" rx="8" fill="none" stroke="#111111" stroke-width="5.5"/>
+                                        <rect x="44" y="44" width="112" height="112" rx="6" fill="url(#prism-a2b)"/>
+                                    </g>
+                                    <!-- Seta oficial de curva à direita -->
+                                    <path d="M84 146 L84 102 C84 82 96 72 114 72 L118 72 L118 58 L146 80 L118 102 L118 88 L114 88 C105 88 100 93 100 103 L100 146 Z" fill="#111111"/>
+                                </svg>
+                            </div>
+                            <div class="w-2.5 h-8 bg-gradient-to-r from-zinc-500 via-zinc-300 to-zinc-600 rounded-b-sm -mt-1"></div>
+                            <span class="mt-2 text-[10px] font-mono uppercase tracking-widest text-zinc-400">A-2b · Amarelo Tipo X</span>
                         </div>
                     </div>
                 </div>

@@ -298,6 +298,7 @@
             const stage = document.getElementById('sim-stage');
             const signR1 = document.getElementById('sign-r1');
             const signR19 = document.getElementById('sign-r19');
+            const signA2b = document.getElementById('sign-a2b');
             const statusLbl = document.getElementById('sim-status-label');
             const btnDay = document.getElementById('btn-mode-day');
             const btnNight = document.getElementById('btn-mode-night');
@@ -309,8 +310,9 @@
 
                 if (isNight) {
                     stage.style.background = `radial-gradient(circle at 50% 45%, rgba(250,187,24,${(0.06 + factor * 0.24).toFixed(2)}), #06070A 74%)`;
-                    if (signR1) signR1.style.filter = `brightness(${(0.7 + factor * 0.55).toFixed(2)}) drop-shadow(0 0 ${Math.round(8 + factor * 28)}px rgba(239,68,68,${(0.25 + factor * 0.55).toFixed(2)}))`;
+                    if (signR1) signR1.style.filter = `brightness(${(0.7 + factor * 0.55).toFixed(2)}) drop-shadow(0 0 ${Math.round(8 + factor * 28)}px rgba(220,38,38,${(0.25 + factor * 0.55).toFixed(2)}))`;
                     if (signR19) signR19.style.filter = `brightness(${(0.7 + factor * 0.55).toFixed(2)}) drop-shadow(0 0 ${Math.round(8 + factor * 28)}px rgba(255,255,255,${(0.2 + factor * 0.45).toFixed(2)}))`;
+                    if (signA2b) signA2b.style.filter = `brightness(${(0.7 + factor * 0.58).toFixed(2)}) drop-shadow(0 0 ${Math.round(8 + factor * 28)}px rgba(245,184,0,${(0.25 + factor * 0.55).toFixed(2)}))`;
                     if (statusLbl) statusLbl.textContent = intensity > 40 ? 'MODO NOTURNO · INCIDÊNCIA DE FAROL ALTO' : 'MODO NOTURNO · BAIXA ILUMINAÇÃO';
                     btnNight?.classList.add('bg-[#FABB18]', 'text-[#0B0C0F]');
                     btnNight?.classList.remove('bg-white/10', 'text-white');
@@ -320,6 +322,7 @@
                     stage.style.background = 'linear-gradient(180deg, #93C5FD 0%, #DBEAFE 55%, #374151 56%, #1F2937 100%)';
                     if (signR1) signR1.style.filter = 'drop-shadow(0 12px 18px rgba(0,0,0,0.3))';
                     if (signR19) signR19.style.filter = 'drop-shadow(0 12px 18px rgba(0,0,0,0.3))';
+                    if (signA2b) signA2b.style.filter = 'drop-shadow(0 12px 18px rgba(0,0,0,0.3))';
                     if (statusLbl) statusLbl.textContent = 'MODO DIURNO · LUZ SOLAR DIRETA';
                     btnDay?.classList.add('bg-[#FABB18]', 'text-[#0B0C0F]');
                     btnDay?.classList.remove('bg-white/10', 'text-white');
