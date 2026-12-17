@@ -1,49 +1,62 @@
 @php
     $items = ($galleryItems ?? collect())->values();
     $categories = $items->pluck('badge')->filter()->unique()->values();
-    $sectionNum = $pageKey === 'sinalizacao' ? '05 / GALERIA DE OBRAS & SERVIÇOS' : '04 / GALERIA DE PRODUÇÃO GRÁFICA';
+    $sectionNum = $pageKey === 'sinalizacao' ? '05 / GALERIA DE OBRAS' : '04 / GALERIA DE PRODUÇÃO';
     $sectionHeading = $pageKey === 'sinalizacao'
-        ? 'Sinalização entregue em rodovias, cidades e indústrias.'
-        : 'Projetos gráficos e comunicação visual produzidos na SINAL.';
+        ? 'Sinalização entregue em rodovias e cidades.'
+        : 'Projetos gráficos produzidos na SINAL.';
     $crossLinkUrl = $pageKey === 'sinalizacao' ? route('landing.grafica') : route('landing.sinalizacao');
     $crossLinkText = $pageKey === 'sinalizacao' ? 'Ver também nossa Gráfica →' : 'Ver também Sinalização Viária →';
+
+    // Padrão Mosaico Arquitetônico (ciclo de 6 posições para manter o grid sempre equilibrado)
+    $mosaicSpans = [
+        0 => 'md:col-span-7 md:row-span-2',
+        1 => 'md:col-span-5 md:row-span-1',
+        2 => 'md:col-span-5 md:row-span-1',
+        3 => 'md:col-span-6 md:row-span-1',
+        4 => 'md:col-span-6 md:row-span-1',
+        5 => 'md:col-span-12 md:row-span-1',
+    ];
 @endphp
 
 @if ($setting->featureEnabled('show_portfolio') && $items->count())
-<section id="galeria" data-gallery-root class="bg-white text-[#0D0E12] py-20 border-t border-black/10">
+<section id="galeria" data-gallery-root class="bg-[#0B0C0F] text-white py-20 sm:py-24 border-t border-white/10">
     <div class="max-w-[1400px] mx-auto px-5 sm:px-8 space-y-10">
-        {{-- Cabeçalho + Filtros de Categoria --}}
+        {{-- Cabeçalho + Filtros Minimalistas --}}
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 reveal-up">
             <div>
-                <span class="text-[11px] font-mono uppercase tracking-[0.22em] text-zinc-500">{{ $sectionNum }}</span>
-                <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2">{{ $sectionHeading }}</h2>
+                <span class="text-[11px] font-mono uppercase tracking-[0.22em] text-[#FABB18]">{{ $sectionNum }}</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">{{ $sectionHeading }}</h2>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" data-gallery-filter="all"
-                        class="px-3.5 py-2 rounded-md border border-[#0B0C0F] bg-[#0B0C0F] text-[#FABB18] text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
+                        class="px-3.5 py-2 rounded-md border border-[#FABB18] bg-[#FABB18] text-[#0B0C0F] text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
                     Todos ({{ $items->count() }})
                 </button>
                 @foreach ($categories as $cat)
                     @php $slug = \Illuminate\Support\Str::slug($cat); @endphp
                     <button type="button" data-gallery-filter="{{ $slug }}"
-                            class="px-3.5 py-2 rounded-md border border-black/15 bg-white text-zinc-600 hover:border-[#0B0C0F] hover:text-[#0B0C0F] text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
+                            class="px-3.5 py-2 rounded-md border border-white/15 bg-white/[0.04] text-zinc-300 hover:border-[#FABB18] hover:text-[#FABB18] text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
                         {{ $cat }}
                     </button>
                 @endforeach
             </div>
         </div>
 
-        {{-- Grade Fotográfica Editorial Premium --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        {{-- MOSAICO FOTOGRÁFICO PURO (FULL-BLEED, SOMENTE IMAGEM + LEGENDA CURTA) --}}
+        <div class="grid grid-cols-1 md:grid-cols-12 auto-rows-[240px] sm:auto-rows-[270px] gap-3.5">
             @foreach ($items as $idx => $item)
                 @php
                     $catLabel = $item->badge ?: ($pageKey === 'sinalizacao' ? 'Sinalização' : 'Gráfica');
                     $catSlug = \Illuminate\Support\Str::slug($catLabel);
                     $location = is_array($item->meta) ? ($item->meta['location'] ?? ($item->meta['scope'] ?? '')) : '';
                     $imgUrl = $item->resolvedImageUrl($pageKey === 'grafica' ? 'images/landing/grafica-hero.jpg' : 'images/landing/hero-signage.jpg');
+                    $spanClass = $items->count() === 4 && $idx === 3
+                        ? 'md:col-span-12 md:row-span-1'
+                        : ($mosaicSpans[$idx % 6] ?? 'md:col-span-6 md:row-span-1');
                 @endphp
-                <article
+                <figure
                     data-gallery-card
                     data-gallery-cat="{{ $catSlug }}"
                     data-cat-label="{{ $catLabel }}"
@@ -51,53 +64,44 @@
                     data-title="{{ $item->title }}"
                     data-desc="{{ $item->description }}"
                     data-img="{{ $imgUrl }}"
-                    class="group relative rounded-md overflow-hidden border border-black/10 bg-[#0B0C0F] cursor-pointer shadow-sm hover:shadow-xl hover:border-[#FABB18] transition-all duration-300 flex flex-col {{ $idx % 2 === 0 ? 'reveal-left' : 'reveal-right' }}"
+                    class="{{ $spanClass }} group relative rounded-md overflow-hidden border border-white/10 hover:border-[#FABB18]/80 bg-[#12151C] cursor-pointer transition-all duration-500 {{ $idx % 2 === 0 ? 'reveal-left' : 'reveal-right' }}"
                 >
-                    <div class="relative aspect-[4/3] overflow-hidden bg-[#12151C]">
-                        <img src="{{ $imgUrl }}" alt="{{ $item->title }}" loading="lazy"
-                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#0B0C0F]/90 via-[#0B0C0F]/20 to-transparent"></div>
+                    <img src="{{ $imgUrl }}" alt="{{ $item->title }}" loading="lazy"
+                         class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-108">
 
-                        <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                            <span class="px-2.5 py-1 rounded bg-[#0B0C0F]/85 border border-white/15 text-[10px] font-mono uppercase tracking-wider text-[#FABB18]">
-                                {{ $catLabel }}
-                            </span>
-                            <span class="px-2 py-1 rounded bg-[#0B0C0F]/75 border border-white/15 text-[10px] font-mono text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                                Ampliar ⤢
-                            </span>
-                        </div>
-                    </div>
+                    {{-- Gradiente editorial sutil apenas na borda inferior --}}
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#0B0C0F]/90 via-[#0B0C0F]/15 to-transparent opacity-80 group-hover:opacity-95 transition-opacity duration-300"></div>
 
-                    <div class="p-5 flex-1 flex flex-col justify-between bg-[#F4F5F2] text-[#0D0E12]">
-                        <div>
-                            @if ($location)
-                                <div class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-1">{{ $location }}</div>
-                            @endif
-                            <h3 class="font-display font-bold text-base text-[#0D0E12] group-hover:text-[#D97706] transition-colors line-clamp-2">
+                    {{-- Ícone discreto de ampliar no canto superior direito --}}
+                    <span class="absolute top-3.5 right-3.5 w-9 h-9 rounded-md bg-[#0B0C0F]/75 border border-white/20 text-white group-hover:bg-[#FABB18] group-hover:text-[#0B0C0F] group-hover:border-[#FABB18] flex items-center justify-center text-sm opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-300">
+                        ⤢
+                    </span>
+
+                    {{-- Pequena legenda elegante sobre a foto --}}
+                    <figcaption class="absolute bottom-0 inset-x-0 p-4 sm:p-5 flex items-end justify-between gap-3">
+                        <div class="min-w-0">
+                            <span class="inline-block text-[10px] font-mono uppercase tracking-[0.2em] text-[#FABB18] mb-1">
+                                {{ $catLabel }}@if($location) · {{ $location }}@endif
+                            </span>
+                            <h3 class="font-display font-bold text-sm sm:text-base text-white leading-snug truncate">
                                 {{ $item->title }}
                             </h3>
-                            <p class="text-xs text-zinc-600 mt-1.5 leading-relaxed line-clamp-2">
-                                {{ $item->description }}
-                            </p>
                         </div>
-                        <div class="mt-4 pt-3 border-t border-black/10 flex items-center justify-between text-[11px] font-mono text-zinc-500">
-                            <span>Ver detalhes</span>
-                            <span class="text-[#0D0E12] font-bold group-hover:translate-x-0.5 transition-transform">⤢</span>
-                        </div>
-                    </div>
-                </article>
+                    </figcaption>
+                </figure>
             @endforeach
         </div>
 
-        <div class="flex justify-end pt-2">
-            <a href="{{ $crossLinkUrl }}" class="text-xs font-bold uppercase tracking-wider text-[#0D0E12] hover:text-[#D97706] transition">
+        <div class="flex items-center justify-between pt-2 text-xs text-zinc-400">
+            <span class="font-mono text-[11px]">Clique em qualquer imagem para ampliar e ver os detalhes técnicos</span>
+            <a href="{{ $crossLinkUrl }}" class="font-bold uppercase tracking-wider text-zinc-200 hover:text-[#FABB18] transition">
                 {{ $crossLinkText }}
             </a>
         </div>
     </div>
 
-    {{-- LIGHTBOX PROFISSIONAL EM TELA CHEIA --}}
-    <div data-gallery-lightbox class="hidden fixed inset-0 z-[80] bg-black/90 backdrop-blur-sm items-center justify-center p-4 sm:p-8">
+    {{-- LIGHTBOX CINEMATOGRÁFICO EM TELA CHEIA (CARREGA IMAGEM + INFORMAÇÕES COMPLETAS) --}}
+    <div data-gallery-lightbox class="hidden fixed inset-0 z-[80] bg-black/92 backdrop-blur-md items-center justify-center p-4 sm:p-8">
         <div class="relative max-w-5xl w-full bg-[#12151C] border border-white/15 rounded-md overflow-hidden shadow-2xl">
             <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
                 <div class="flex items-center gap-3 text-xs font-mono">
@@ -113,14 +117,14 @@
                 </div>
             </div>
 
-            <div class="relative bg-[#0B0C0F] flex items-center justify-center max-h-[65vh] overflow-hidden">
-                <img data-lb-img src="" alt="" class="max-h-[65vh] w-full object-contain">
+            <div class="relative bg-[#0B0C0F] flex items-center justify-center max-h-[68vh] overflow-hidden">
+                <img data-lb-img src="" alt="" class="max-h-[68vh] w-full object-contain">
                 <button type="button" data-lb-prev aria-label="Foto anterior"
-                        class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-md bg-black/70 border border-white/20 text-white hover:border-[#FABB18] hover:text-[#FABB18] flex items-center justify-center text-lg transition cursor-pointer">
+                        class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-md bg-black/75 border border-white/20 text-white hover:border-[#FABB18] hover:text-[#FABB18] flex items-center justify-center text-lg transition cursor-pointer">
                     ←
                 </button>
                 <button type="button" data-lb-next aria-label="Próxima foto"
-                        class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-md bg-black/70 border border-white/20 text-white hover:border-[#FABB18] hover:text-[#FABB18] flex items-center justify-center text-lg transition cursor-pointer">
+                        class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-md bg-black/75 border border-white/20 text-white hover:border-[#FABB18] hover:text-[#FABB18] flex items-center justify-center text-lg transition cursor-pointer">
                     →
                 </button>
             </div>
