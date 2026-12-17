@@ -109,8 +109,12 @@
                 </div>
             </a>
 
-            <!-- MENU PRINCIPAL: SOMENTE OS 2 LINKS ESTRATÉGICOS -->
-            <nav class="hidden md:flex items-center gap-2 bg-white/[0.03] border border-white/10 rounded-md p-1">
+            <!-- MENU PRINCIPAL: INÍCIO | 01. SINALIZAÇÃO | 02. GRÁFICA -->
+            <nav class="hidden md:flex items-center gap-1.5 bg-white/[0.03] border border-white/10 rounded-md p-1">
+                <a href="{{ route('landing.home') }}"
+                   class="px-4 py-2 rounded text-xs font-bold uppercase tracking-[0.14em] transition-all {{ $pageKey === 'home' ? 'bg-[#FABB18] text-[#0B0C0F] shadow-sm' : 'text-zinc-200 hover:text-[#FABB18] hover:bg-white/5' }}">
+                    Início
+                </a>
                 <a href="{{ route('landing.sinalizacao') }}"
                    class="px-5 py-2 rounded text-xs font-bold uppercase tracking-[0.14em] transition-all {{ $pageKey === 'sinalizacao' ? 'bg-[#FABB18] text-[#0B0C0F] shadow-sm' : 'text-zinc-200 hover:text-[#FABB18] hover:bg-white/5' }}">
                     01. Sinalização
@@ -138,8 +142,12 @@
             </div>
         </div>
 
-        <!-- BARRA MOBILE COMPACTA COM OS 2 LINKS -->
-        <div class="md:hidden border-t border-white/10 px-5 py-2 flex items-center justify-center gap-2 bg-[#0B0C0F]/95">
+        <!-- BARRA MOBILE COMPACTA COM OS 3 LINKS -->
+        <div class="md:hidden border-t border-white/10 px-4 py-2 flex items-center justify-center gap-1.5 bg-[#0B0C0F]/95">
+            <a href="{{ route('landing.home') }}"
+               class="px-3 py-2 rounded text-[11px] font-bold uppercase tracking-wider {{ $pageKey === 'home' ? 'bg-[#FABB18] text-[#0B0C0F]' : 'bg-white/5 text-zinc-200' }}">
+                Início
+            </a>
             <a href="{{ route('landing.sinalizacao') }}"
                class="flex-1 text-center py-2 rounded text-[11px] font-bold uppercase tracking-wider {{ $pageKey === 'sinalizacao' ? 'bg-[#FABB18] text-[#0B0C0F]' : 'bg-white/5 text-zinc-200' }}">
                 01. Sinalização
@@ -334,6 +342,87 @@
             slider?.addEventListener('input', (e) => applySim(true, Number(e.target.value)));
             btnDay?.addEventListener('click', () => applySim(false, 100));
             btnNight?.addEventListener('click', () => applySim(true, Number(slider?.value || 85)));
+
+            // 6. Motor da Galeria Editorial + Filtro por Categoria + Lightbox em Tela Cheia
+            document.querySelectorAll('[data-gallery-root]').forEach((gal) => {
+                const filterBtns = gal.querySelectorAll('[data-gallery-filter]');
+                const cards = Array.from(gal.querySelectorAll('[data-gallery-card]'));
+                const lightbox = gal.querySelector('[data-gallery-lightbox]');
+                const lbImg = gal.querySelector('[data-lb-img]');
+                const lbBadge = gal.querySelector('[data-lb-badge]');
+                const lbLoc = gal.querySelector('[data-lb-loc]');
+                const lbTitle = gal.querySelector('[data-lb-title]');
+                const lbDesc = gal.querySelector('[data-lb-desc]');
+                const lbCounter = gal.querySelector('[data-lb-counter]');
+                const lbPrev = gal.querySelector('[data-lb-prev]');
+                const lbNext = gal.querySelector('[data-lb-next]');
+                const lbClose = gal.querySelectorAll('[data-lb-close]');
+
+                let visibleCards = cards;
+                let currentIdx = 0;
+
+                filterBtns.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const cat = btn.dataset.galleryFilter;
+                        filterBtns.forEach((b) => {
+                            const active = b === btn;
+                            b.classList.toggle('bg-[#0B0C0F]', active);
+                            b.classList.toggle('text-[#FABB18]', active);
+                            b.classList.toggle('border-[#0B0C0F]', active);
+                            b.classList.toggle('bg-white', !active);
+                            b.classList.toggle('text-zinc-600', !active);
+                            b.classList.toggle('border-black/15', !active);
+                        });
+
+                        visibleCards = [];
+                        cards.forEach((card) => {
+                            const show = cat === 'all' || card.dataset.galleryCat === cat;
+                            card.classList.toggle('hidden', !show);
+                            if (show) visibleCards.push(card);
+                        });
+                    });
+                });
+
+                function openLightbox(idx) {
+                    if (!lightbox || !visibleCards.length) return;
+                    currentIdx = (idx + visibleCards.length) % visibleCards.length;
+                    const c = visibleCards[currentIdx];
+                    if (lbImg) { lbImg.src = c.dataset.img || ''; lbImg.alt = c.dataset.title || ''; }
+                    if (lbBadge) lbBadge.textContent = c.dataset.catLabel || '';
+                    if (lbLoc) lbLoc.textContent = c.dataset.loc || '';
+                    if (lbTitle) lbTitle.textContent = c.dataset.title || '';
+                    if (lbDesc) lbDesc.textContent = c.dataset.desc || '';
+                    if (lbCounter) lbCounter.textContent = String(currentIdx + 1).padStart(2, '0') + ' / ' + String(visibleCards.length).padStart(2, '0');
+                    lightbox.classList.remove('hidden');
+                    lightbox.classList.add('flex');
+                    document.body.style.overflow = 'hidden';
+                }
+
+                function closeLightbox() {
+                    if (!lightbox) return;
+                    lightbox.classList.add('hidden');
+                    lightbox.classList.remove('flex');
+                    document.body.style.overflow = '';
+                }
+
+                cards.forEach((card) => {
+                    card.addEventListener('click', () => {
+                        const idx = visibleCards.indexOf(card);
+                        openLightbox(idx >= 0 ? idx : 0);
+                    });
+                });
+
+                lbPrev?.addEventListener('click', () => openLightbox(currentIdx - 1));
+                lbNext?.addEventListener('click', () => openLightbox(currentIdx + 1));
+                lbClose.forEach((el) => el.addEventListener('click', closeLightbox));
+                lightbox?.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+                document.addEventListener('keydown', (e) => {
+                    if (!lightbox || lightbox.classList.contains('hidden')) return;
+                    if (e.key === 'Escape') closeLightbox();
+                    if (e.key === 'ArrowLeft') openLightbox(currentIdx - 1);
+                    if (e.key === 'ArrowRight') openLightbox(currentIdx + 1);
+                });
+            });
         });
     </script>
 </body>

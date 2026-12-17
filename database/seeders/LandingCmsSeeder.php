@@ -298,5 +298,71 @@ class LandingCmsSeeder extends Seeder
                 ]);
             }
         }
+
+        // =========================================================================
+        // 5. GALERIAS FOTOGRÁFICAS PREMIUM (SINALIZAÇÃO & GRÁFICA)
+        // =========================================================================
+        $gallerySeeds = [
+            // Galeria Sinalização (/sinalizacao)
+            [
+                'sinalizacao', 'Vertical', 'Lote Rodoviário BR-364 — Placas Refletivas ACM',
+                'Fabricação própria de placas de regulamentação e advertência em ACM 3mm com película prismática ABNT NBR 14644 e implantação completa.',
+                'images/landing/hero-signage.jpg', ['location' => 'AC / RO · DNIT'], 1,
+            ],
+            [
+                'sinalizacao', 'Horizontal', 'Demarcação Horizontal & Tachas Refletivas em Rodovia',
+                'Pintura viária termoplástica e acrílica com microesferas de vidro de alta retrorrefletância e instalação de tachas bidirecionais.',
+                'images/landing/horizontal-signage.jpg', ['location' => 'Rodovias & Vias Urbanas'], 2,
+            ],
+            [
+                'sinalizacao', 'Implantação', 'Implantação Viária Ponto a Ponto com Equipe Própria',
+                'Fixação em postes galvanizados com conferência técnica, controle lote a lote e relatório fotográfico Antes/Durante/Depois.',
+                'images/landing/field-highway.jpg', ['location' => 'Multi-UF'], 3,
+            ],
+            [
+                'sinalizacao', 'Fábrica', 'Corte CNC & Aplicação Industrial de Películas Refletivas',
+                'Controle dimensional rigoroso na nossa linha fabril garantindo padrão oficial de cores, medidas e acabamento sem bolhas.',
+                'images/landing/factory-precision.jpg', ['location' => 'Fábrica SINAL'], 4,
+            ],
+
+            // Galeria Gráfica (/grafica)
+            [
+                'grafica', 'Impressão UV', 'Impressão Digital Grandes Formatos em Alta Definição',
+                'Produção em impressoras industriais UV e eco-solvente com fidelidade de cor e resistência ao clima externo.',
+                'images/landing/grafica-hero.jpg', ['location' => 'Parque Gráfico SINAL'], 1,
+            ],
+            [
+                'grafica', 'Fachadas ACM', 'Fachada Corporativa em ACM + Letras Caixa & Frota',
+                'Revestimento em ACM fresado em router CNC, emblema iluminado e padronização visual de frota comercial.',
+                'images/landing/grafica-fachada.jpg', ['location' => 'Arquitetura Visual'], 2,
+            ],
+            [
+                'grafica', 'Acabamento CNC', 'Corte Eletrônico, Router CNC & Controle de Qualidade',
+                'Precisão milimétrica em ACM, acrílico, PVC expandido e adesivos recortados para marcas, obras e revendas.',
+                'images/landing/factory-precision.jpg', ['location' => 'Linha Industrial'], 3,
+            ],
+            [
+                'grafica', 'Frotas', 'Comunicação Visual para Obras, Frotas e Grandes Lotes',
+                'Sinalização corporativa integrada com vinis poliméricos/cast e laminação protetora UV de longa durabilidade.',
+                'images/landing/field-highway.jpg', ['location' => 'Empresas & Frotas'], 4,
+            ],
+        ];
+
+        foreach ($gallerySeeds as [$pageKey, $badge, $title, $desc, $imagePath, $meta, $order]) {
+            if (! LandingBlock::where('company_id', $company->id)->where('page_key', $pageKey)->where('section_type', 'gallery')->where('sort_order', $order)->exists()) {
+                LandingBlock::create([
+                    'company_id' => $company->id,
+                    'page_key' => $pageKey,
+                    'section_type' => 'gallery',
+                    'badge' => $badge,
+                    'title' => $title,
+                    'description' => $desc,
+                    'image_path' => $imagePath,
+                    'meta' => $meta,
+                    'sort_order' => $order,
+                    'active' => true,
+                ]);
+            }
+        }
     }
 }

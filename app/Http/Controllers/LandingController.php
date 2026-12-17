@@ -69,6 +69,7 @@ class LandingController extends Controller
             'pageKey' => $pageKey,
             'setting' => $setting,
             'heroSlides' => $heroSlides,
+            'galleryItems' => $blocks->get('gallery', collect()),
             'services' => $blocks->get('service', collect()),
             'materials' => $blocks->get('material', collect()),
             'steps' => $blocks->get('step', collect()),

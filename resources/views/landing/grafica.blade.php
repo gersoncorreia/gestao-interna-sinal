@@ -95,36 +95,8 @@
         </section>
     @endif
 
-    {{-- 5. CASES GRÁFICOS --}}
-    @if ($setting->featureEnabled('show_portfolio') && $portfolio->count())
-        <section id="obras" class="bg-white text-[#0D0E12] py-20 border-t border-black/10">
-            <div class="max-w-[1400px] mx-auto px-5 sm:px-8 space-y-10">
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal-up">
-                    <div>
-                        <span class="text-[11px] font-mono uppercase tracking-[0.22em] text-zinc-500">04 / PROJETOS ENTREGUES</span>
-                        <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2">Comunicação visual corporativa de alto impacto.</h2>
-                    </div>
-                    <a href="{{ route('landing.sinalizacao') }}" class="text-xs font-bold uppercase tracking-wider text-[#0D0E12] hover:text-[#D97706] transition">
-                        Ver também Sinalização Viária →
-                    </a>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    @foreach ($portfolio as $idx => $item)
-                        <div class="p-7 rounded-md bg-[#F4F5F2] border border-black/10 hover:border-[#FABB18] transition {{ $idx % 2 === 0 ? 'reveal-left' : 'reveal-right' }}">
-                            <div class="flex items-center justify-between text-[11px] font-mono uppercase text-zinc-500 mb-4">
-                                <span>{{ $item->badge ?: 'CASE GRÁFICO' }}</span>
-                                @if (! empty($item->meta['scope']))
-                                    <span class="px-2.5 py-0.5 rounded bg-[#0B0C0F] text-[#FABB18]">{{ $item->meta['scope'] }}</span>
-                                @endif
-                            </div>
-                            <h3 class="font-display font-bold text-xl text-[#0D0E12] mb-2">{{ $item->title }}</h3>
-                            <p class="text-sm text-zinc-600 leading-relaxed">{{ $item->description }}</p>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </section>
-    @endif
+    {{-- 5. GALERIA EDITORIAL DE PRODUÇÃO GRÁFICA --}}
+    @include('landing.partials.gallery-section')
 
     {{-- 6. FAQ GRÁFICA --}}
     @if ($setting->featureEnabled('show_faq') && $faqs->count())

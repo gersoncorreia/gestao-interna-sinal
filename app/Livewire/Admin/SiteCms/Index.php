@@ -69,6 +69,15 @@ class Index extends Component
     public string $slideCtaSecUrl = '';
     public $slideImageUpload = null;
 
+    // Formulário de Criação/Edição de Foto da Galeria (sinalizacao | grafica)
+    #[Locked]
+    public ?int $editingGalleryId = null;
+    public string $galleryCategory = '';
+    public string $galleryTitle = '';
+    public string $galleryLocation = '';
+    public string $galleryDescription = '';
+    public $galleryImageUpload = null;
+
     // Formulário de Novo Bloco de Conteúdo (por aba ativa)
     public string $newSectionType = 'service';
     public string $newBadge = '';
@@ -132,6 +141,7 @@ class Index extends Component
         if (in_array($tab, ['home', 'sinalizacao', 'grafica', 'global'], true)) {
             $this->activeTab = $tab;
             $this->cancelSlideEdit();
+            $this->cancelGalleryEdit();
         }
     }
 
@@ -318,11 +328,100 @@ class Index extends Component
     public function moveSlide(int $slideId, string $direction): void
     {
         $slide = LandingBlock::where('company_id', Auth::user()->company_id)
-            ->where('section_type', 'hero_slide')
+            ->whereIn('section_type', ['hero_slide', 'gallery'])
             ->findOrFail($slideId);
 
         $delta = $direction === 'up' ? -1 : 1;
         $slide->update(['sort_order' => max(1, (int) $slide->sort_order + $delta)]);
+    }
+
+    // =========================================================================
+    // CRUD DA GALERIA DE FOTOS & SERVIÇOS (sinalizacao | grafica)
+    // =========================================================================
+
+    public function editGalleryItem(int $itemId): void
+    {
+        $item = LandingBlock::where('company_id', Auth::user()->company_id)
+            ->where('section_type', 'gallery')
+            ->findOrFail($itemId);
+
+        $meta = is_array($item->meta) ? $item->meta : [];
+        $this->editingGalleryId = $item->id;
+        $this->galleryCategory = (string) $item->badge;
+        $this->galleryTitle = (string) $item->title;
+        $this->galleryLocation = (string) ($meta['location'] ?? '');
+        $this->galleryDescription = (string) $item->description;
+        $this->galleryImageUpload = null;
+    }
+
+    public function cancelGalleryEdit(): void
+    {
+        $this->reset([
+            'editingGalleryId', 'galleryCategory', 'galleryTitle',
+            'galleryLocation', 'galleryDescription', 'galleryImageUpload',
+        ]);
+    }
+
+    public function saveGalleryItem(AuditService $audit): void
+    {
+        if (! in_array($this->activeTab, ['sinalizacao', 'grafica'], true)) {
+            return;
+        }
+
+        $this->validate([
+            'galleryCategory' => 'required|string|min:2|max:40',
+            'galleryTitle' => 'required|string|min:3|max:160',
+            'galleryLocation' => 'nullable|string|max:80',
+            'galleryDescription' => 'required|string|min:5|max:600',
+            'galleryImageUpload' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+        ]);
+
+        $meta = array_filter(['location' => trim($this->galleryLocation) ?: null]);
+
+        if ($this->editingGalleryId) {
+            $item = LandingBlock::where('company_id', Auth::user()->company_id)
+                ->where('section_type', 'gallery')
+                ->findOrFail($this->editingGalleryId);
+
+            $data = [
+                'badge' => trim($this->galleryCategory),
+                'title' => trim($this->galleryTitle),
+                'description' => trim($this->galleryDescription),
+                'meta' => $meta,
+            ];
+            if ($this->galleryImageUpload) {
+                $data['image_path'] = $this->galleryImageUpload->store('landing/gallery', 'public');
+            }
+            $item->update($data);
+            $audit->log('landing.gallery_updated', 'site_cms', 'update_gallery', $item);
+            session()->flash('success', 'Item da galeria atualizado com sucesso!');
+        } else {
+            $maxOrder = (int) LandingBlock::where('company_id', Auth::user()->company_id)
+                ->where('page_key', $this->activeTab)
+                ->where('section_type', 'gallery')
+                ->max('sort_order');
+
+            $imagePath = $this->galleryImageUpload
+                ? $this->galleryImageUpload->store('landing/gallery', 'public')
+                : ($this->activeTab === 'grafica' ? 'images/landing/grafica-hero.jpg' : 'images/landing/hero-signage.jpg');
+
+            $item = LandingBlock::create([
+                'company_id' => Auth::user()->company_id,
+                'page_key' => $this->activeTab,
+                'section_type' => 'gallery',
+                'badge' => trim($this->galleryCategory),
+                'title' => trim($this->galleryTitle),
+                'description' => trim($this->galleryDescription),
+                'image_path' => $imagePath,
+                'meta' => $meta,
+                'sort_order' => $maxOrder + 1,
+                'active' => true,
+            ]);
+            $audit->log('landing.gallery_created', 'site_cms', 'create_gallery', $item);
+            session()->flash('success', 'Nova foto adicionada à galeria!');
+        }
+
+        $this->cancelGalleryEdit();
     }
 
     // =========================================================================
@@ -391,9 +490,16 @@ class Index extends Component
             ->orderBy('id')
             ->get();
 
+        $galleryItems = LandingBlock::where('company_id', $companyId)
+            ->where('page_key', $pageKey)
+            ->where('section_type', 'gallery')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
         $blocks = LandingBlock::where('company_id', $companyId)
             ->where('page_key', $pageKey)
-            ->where('section_type', '!=', 'hero_slide')
+            ->whereNotIn('section_type', ['hero_slide', 'gallery'])
             ->orderBy('section_type')
             ->orderBy('sort_order')
             ->get()
@@ -404,8 +510,9 @@ class Index extends Component
         return view('livewire.admin.site-cms.index', [
             'setting' => $setting,
             'heroSlides' => $heroSlides,
+            'galleryItems' => $galleryItems,
             'blocksBySection' => $blocks,
-            'sectionTypes' => collect(LandingBlock::SECTION_TYPES)->except('hero_slide')->all(),
+            'sectionTypes' => collect(LandingBlock::SECTION_TYPES)->except(['hero_slide', 'gallery'])->all(),
         ]);
     }
 }
