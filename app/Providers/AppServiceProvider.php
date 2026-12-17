@@ -2,27 +2,34 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use App\Services\AuthorizationService;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
-        //
+        $this->app->singleton(AuthorizationService::class);
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        \Illuminate\Support\Facades\Schema::defaultStringLength(191);
+        Schema::defaultStringLength(191);
 
         if ($this->app->environment('production')) {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
+            URL::forceScheme('https');
         }
+
+        Gate::before(function (User $user, string $ability) {
+            if (str_contains($ability, '.')) {
+                return app(AuthorizationService::class)->can($user, $ability) ? true : false;
+            }
+
+            return null;
+        });
     }
 }

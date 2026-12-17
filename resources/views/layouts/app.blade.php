@@ -1,139 +1,166 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
-
+<html lang="pt-BR" class="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ $title ?? 'SINAL — Gestão Industrial & Sinalização Vertical' }}</title>
+    <meta name="theme-color" content="#0B0F19">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-sinal.png') }}">
+    <link rel="shortcut icon" href="{{ asset('images/logo-sinal.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo-sinal.png') }}">
 
-    <title>{{ config('app.name', 'SINAL') }}</title>
-
-    <!-- Theme Script to avoid FOUT -->
     <script>
-        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
+        if (localStorage.getItem('theme') === 'light') {
             document.documentElement.classList.remove('dark');
+        } else {
+            document.documentElement.classList.add('dark');
         }
     </script>
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
-
-    <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
+<body class="font-sans antialiased bg-[var(--bg-main)] text-[var(--text-main)] min-h-screen flex flex-col" x-data="{ mobileMenu: false, userMenu: false }">
+    @php
+        $authUser = auth()->user();
+        $navPillars = app(\App\Services\NavigationService::class)->pillarsForUser($authUser);
+        $activePillar = collect($navPillars)->firstWhere('active', true) ?? ($navPillars[0] ?? null);
+        $activeTabs = $activePillar['tabs'] ?? [];
+    @endphp
 
-<body class="font-sans antialiased">
-    <div class="min-h-screen flex flex-col">
-        <!-- Horizontal Navigation -->
-        <nav class="bg-[var(--bg-card)] border-b border-[var(--border-main)] sticky top-0 z-50 shadow-sm transition-colors duration-300">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-between h-16">
-                    <div class="flex">
-                        <!-- Logo -->
-                        <div class="flex-shrink-0 flex items-center gap-3 group px-2">
-                            <div class="relative h-14 w-14 bg-[var(--bg-main)] rounded-xl flex items-center justify-center shadow-lg border border-[var(--border-main)] group-hover:border-primary transition-all duration-300">
-                                <img src="{{ asset('images/logo-sinal.png') }}" alt="Sinal" class="h-10 w-10 object-contain">
-                                <div class="absolute inset-0 bg-primary/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                            </div>
-                            <div class="flex flex-col">
-                                <span class="text-xl font-black text-white leading-none tracking-tighter uppercase">SINAL</span>
-                                <span class="text-[9px] text-[var(--text-muted)] font-black tracking-[0.25em] uppercase opacity-80">Gestão Interna</span>
-                            </div>
-                        </div>
-                        <div class="hidden space-x-8 sm:-my-px sm:ml-10 sm:flex">
-                            <a href="{{ route('dashboard') }}" wire:navigate class="{{ request()->routeIs('dashboard') ? 'text-primary border-primary' : 'text-[var(--text-muted)] border-transparent' }} inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition hover:text-primary">Dashboard</a>
-                            <a href="{{ route('service-orders.index') }}" wire:navigate class="{{ request()->routeIs('service-orders.*') ? 'text-primary border-primary' : 'text-[var(--text-muted)] border-transparent' }} inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition hover:text-primary">Ordens de Serviço</a>
-
-                            <!-- Administração Dropdown -->
-                            <div class="relative group inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium">
-                                <button class="flex items-center gap-1 text-[var(--text-muted)] group-hover:text-primary transition h-full">
-                                    Administração
-                                    <svg class="w-4 h-4 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                                    </svg>
-                                </button>
-                                <div class="absolute left-0 top-full mt-0 w-48 bg-[var(--bg-card)] border border-[var(--border-main)] rounded-b shadow-xl hidden group-hover:block z-[60] py-2 transition-all">
-                                    <a href="{{ route('admin.users.index') }}" wire:navigate class="block px-4 py-2 text-sm text-[var(--text-muted)] hover:text-primary hover:bg-[var(--bg-main)] transition-colors">Usuários</a>
-                                    <a href="{{ route('admin.departments.index') }}" wire:navigate class="block px-4 py-2 text-sm text-[var(--text-muted)] hover:text-primary hover:bg-[var(--bg-main)] transition-colors">Departamentos</a>
-                                    <a href="{{ route('admin.service-types.index') }}" wire:navigate class="block px-4 py-2 text-sm text-[var(--text-muted)] hover:text-primary hover:bg-[var(--bg-main)] transition-colors">Tipos de Serviço</a>
-                                    <div class="border-t border-[var(--border-main)] my-1"></div>
-                                    <a href="{{ route('admin.profiles.index') }}" wire:navigate class="block px-4 py-2 text-sm text-[var(--text-muted)] hover:text-primary hover:bg-[var(--bg-main)] transition-colors text-xs font-bold uppercase tracking-wider">Perfis & Permissões</a>
-                                </div>
-                            </div>
-                        </div>
+    <!-- CAMADA 1: TOP NAVIGATION BAR FIXA (ZERO SIDEBAR — 100% ÁREA DE CONTEÚDO) -->
+    <header class="sticky top-0 z-50 bg-[var(--bg-card)]/90 backdrop-blur-md border-b border-[var(--border-main)]">
+        <div class="max-w-[1480px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Esquerda: Logo + Pilares Principais -->
+            <div class="flex items-center gap-6 min-w-0">
+                <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center gap-2.5 shrink-0 group">
+                    <div class="h-9 w-9 rounded-xl bg-[var(--bg-main)] border border-[var(--border-main)] group-hover:border-primary flex items-center justify-center transition">
+                        <img src="{{ asset('images/logo-sinal.png') }}" alt="SINAL" class="h-6 w-6 object-contain">
                     </div>
-                    <div class="hidden sm:flex sm:items-center sm:ml-6 gap-2">
-                        <!-- Theme Toggle -->
-                        <livewire:theme-toggle />
+                    <div class="hidden sm:flex flex-col">
+                        <span class="font-display font-bold text-base leading-none tracking-tight text-[var(--text-main)]">SINAL</span>
+                        <span class="text-[9px] uppercase tracking-[0.22em] text-[var(--text-muted)] font-semibold">Gestão V3</span>
+                    </div>
+                </a>
 
-                        <!-- Search & Notifications Placeholder -->
-                        <button class="p-2 text-[var(--text-muted)] hover:text-primary transition flex items-center justify-center">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                        </button>
+                <!-- Pilares Desktop (máx. 6 itens limpos) -->
+                <nav class="hidden lg:flex items-center gap-1" aria-label="Navegação Principal">
+                    @foreach ($navPillars as $pillar)
+                        <a href="{{ route($pillar['default_route']) }}" wire:navigate
+                           class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5
+                           {{ $pillar['active']
+                                ? ($pillar['highlight'] ? 'bg-primary text-[#0B0F19] shadow-sm shadow-amber-500/20' : 'bg-[var(--bg-main)] text-primary border border-primary/30')
+                                : ($pillar['highlight'] ? 'text-primary hover:bg-primary/10' : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-main)]/70') }}">
+                            @if ($pillar['highlight'])
+                                <span>★</span>
+                            @endif
+                            <span>{{ $pillar['label'] }}</span>
+                        </a>
+                    @endforeach
+                </nav>
+            </div>
 
-                        <!-- User Profile Dropdown -->
-                        <div class="flex items-center gap-3 relative group">
-                            <div class="text-right hidden md:block">
-                                <p class="text-sm font-semibold text-[var(--text-main)] leading-none">{{ Auth::user()->name ?? 'Usuário Master' }}</p>
-                                <p class="text-xs text-[var(--text-muted)] mt-1">{{ Auth::user()->profile->name ?? 'Administrador' }}</p>
-                            </div>
-                            <div class="h-10 w-10 rounded-full bg-primary flex items-center justify-center text-white font-bold border-2 border-[var(--border-main)] cursor-pointer shadow-sm">
-                                {{ substr(Auth::user()->name ?? 'M', 0, 1) }}
-                            </div>
+            <!-- Direita: Busca Ctrl+K, Ver Site, Tema, Perfil -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <livewire:global-search />
 
-                            <!-- Simple Dropdown Logout -->
-                            <div class="absolute right-0 top-full pt-2 w-48 hidden group-hover:block z-[100] transition-all duration-300">
-                                <div class="bg-[var(--bg-card)] border border-[var(--border-main)] rounded shadow-xl transform origin-top-right transition-all">
-                                    <div class="px-4 py-3 border-b border-[var(--border-main)] md:hidden">
-                                        <p class="text-sm font-semibold text-[var(--text-main)] leading-none">{{ Auth::user()->name }}</p>
-                                        <p class="text-xs text-[var(--text-muted)] mt-1">{{ Auth::user()->profile->name }}</p>
-                                    </div>
-                                    <a href="{{ route('profile') }}" wire:navigate class="block px-4 py-2 text-sm text-[var(--text-muted)] hover:text-primary hover:bg-[var(--bg-main)] transition-colors">
-                                        Meu Perfil
-                                    </a>
-                                    <div class="border-t border-[var(--border-main)]"></div>
-                                    <form action="{{ route('logout') }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="w-full text-left px-4 py-2 text-sm text-danger hover:bg-[var(--bg-main)] transition-colors">
-                                            Sair do Sistema
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
+                <a href="{{ route('landing.home') }}" target="_blank" title="Abrir Landing Page Pública"
+                   class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-main)] border border-[var(--border-main)] hover:border-primary/60 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-main)] transition">
+                    <span>Ver Site</span>
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                </a>
+
+                <livewire:theme-toggle />
+
+                <!-- Menu Usuário -->
+                <div class="relative">
+                    <button @click="userMenu = !userMenu" @click.away="userMenu = false" type="button"
+                        class="flex items-center gap-2 pl-2 pr-2.5 py-1 rounded-xl bg-[var(--bg-main)] border border-[var(--border-main)] hover:border-primary/60 transition">
+                        <div class="w-7 h-7 rounded-lg bg-primary text-[#0B0F19] font-black text-xs flex items-center justify-center">
+                            {{ strtoupper(mb_substr($authUser?->name ?? 'U', 0, 1)) }}
                         </div>
+                        <div class="hidden xl:block text-left leading-tight max-w-[130px]">
+                            <div class="text-xs font-bold text-[var(--text-main)] truncate">{{ $authUser?->name }}</div>
+                            <div class="text-[10px] text-[var(--text-muted)] truncate">{{ $authUser?->job_title ?: 'Operação' }}</div>
+                        </div>
+                    </button>
+
+                    <div x-show="userMenu" x-cloak
+                        class="absolute right-0 mt-2 w-56 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-main)] shadow-2xl p-2 space-y-1 z-50">
+                        <div class="px-3 py-2 border-b border-[var(--border-main)]">
+                            <div class="text-xs font-bold text-[var(--text-main)] truncate">{{ $authUser?->name }}</div>
+                            <div class="text-[11px] text-[var(--text-muted)] truncate">{{ $authUser?->email }}</div>
+                        </div>
+                        <a href="{{ route('profile') }}" wire:navigate @click="userMenu = false"
+                           class="block px-3 py-2 rounded-xl text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-main)]">
+                            Meu Perfil & Senha
+                        </a>
+                        <a href="{{ route('landing.home') }}" target="_blank"
+                           class="block px-3 py-2 rounded-xl text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--bg-main)]">
+                            Abrir Site Público ↗
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10">
+                                Sair do Sistema
+                            </button>
+                        </form>
                     </div>
                 </div>
-        </nav>
 
-        <!-- Page Content -->
-        <!-- Main Content -->
-        <main class="flex-grow w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10"
-            x-data="{ ready: false }"
-            x-init="setTimeout(() => ready = true, 50)"
-            :class="{ 'opacity-0': !ready, 'opacity-100 transition-opacity duration-500 ease-out': ready }">
-            {{ $slot }}
-        </main>
+                <!-- Botão Mobile -->
+                <button @click="mobileMenu = !mobileMenu" type="button"
+                    class="lg:hidden p-2 rounded-xl bg-[var(--bg-main)] border border-[var(--border-main)] text-[var(--text-main)]" aria-label="Menu">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+            </div>
+        </div>
 
-        <!-- Footer -->
-        <footer class="bg-[var(--bg-card)] border-t border-[var(--border-main)] py-6 transition-colors duration-300">
-            <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-sm text-[var(--text-muted)] gap-4">
-                <p>&copy; {{ date('Y') }} SINAL. Sistema de Gestão Interna.</p>
-                <div class="flex gap-6">
-                    <a href="#" class="hover:text-primary transition">Suporte</a>
-                    <a href="#" class="hover:text-primary transition">Documentação</a>
+        <!-- CAMADA 2: BARRA DE SUB-TABS CONTEXTUAL DO PILAR ATIVO -->
+        @if (count($activeTabs) > 1)
+            <div class="border-t border-[var(--border-main)] bg-[var(--bg-main)]/60">
+                <div class="max-w-[1480px] mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto no-scrollbar">
+                    @foreach ($activeTabs as $tab)
+                        <a href="{{ route($tab['route']) }}" wire:navigate
+                           class="relative px-4 py-2.5 text-xs font-bold whitespace-nowrap transition-colors
+                           {{ $tab['active']
+                                ? 'text-primary'
+                                : 'text-[var(--text-muted)] hover:text-[var(--text-main)]' }}">
+                            {{ $tab['label'] }}
+                            @if ($tab['active'])
+                                <span class="absolute bottom-0 left-2 right-2 h-0.5 rounded-full bg-primary"></span>
+                            @endif
+                        </a>
+                    @endforeach
                 </div>
             </div>
-        </footer>
-    </div>
+        @endif
+
+        <!-- DRAWER MOBILE -->
+        <div x-show="mobileMenu" x-cloak class="lg:hidden border-t border-[var(--border-main)] bg-[var(--bg-card)] px-4 py-3 space-y-3 max-h-[75vh] overflow-y-auto">
+            @foreach ($navPillars as $pillar)
+                <div class="space-y-1">
+                    <div class="text-[10px] font-black uppercase tracking-widest {{ $pillar['highlight'] ? 'text-primary' : 'text-[var(--text-muted)]' }} px-2">
+                        {{ $pillar['highlight'] ? '★ ' : '' }}{{ $pillar['label'] }}
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        @foreach ($pillar['tabs'] as $tab)
+                            <a href="{{ route($tab['route']) }}" wire:navigate @click="mobileMenu = false"
+                               class="px-3 py-2.5 rounded-xl text-xs font-semibold {{ $tab['active'] ? 'bg-primary text-[#0B0F19] font-bold' : 'bg-[var(--bg-main)] text-[var(--text-main)]' }}">
+                                {{ $tab['label'] }}
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </header>
+
+    <!-- CANVAS FLUIDO 100% LARGURA -->
+    <main class="flex-1 w-full max-w-[1480px] mx-auto px-4 sm:px-6 py-6">
+        {{ $slot }}
+    </main>
 
     @livewireScripts
 </body>
-
 </html>

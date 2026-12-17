@@ -2,52 +2,68 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Services\AuthorizationService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
+        'company_id',
+        'branch_id',
+        'team_id',
+        'supervisor_id',
         'name',
+        'job_title',
         'email',
         'password',
         'department_id',
         'profile_id',
         'active',
+        'is_owner',
+        'last_login_at',
+        'suspended_at',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'active' => 'boolean',
+            'is_owner' => 'boolean',
+            'last_login_at' => 'datetime',
+            'suspended_at' => 'datetime',
         ];
+    }
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class);
+    }
+
+    public function team()
+    {
+        return $this->belongsTo(Team::class);
+    }
+
+    public function supervisor()
+    {
+        return $this->belongsTo(User::class, 'supervisor_id');
     }
 
     public function department()
@@ -60,28 +76,65 @@ class User extends Authenticatable
         return $this->belongsTo(Profile::class);
     }
 
+    public function roles()
+    {
+        return $this->belongsToMany(Role::class, 'user_roles')
+            ->withPivot('assigned_by')
+            ->withTimestamps();
+    }
+
+    public function activeRoles()
+    {
+        return $this->roles()->whereNull('roles.archived_at');
+    }
+
+    public function permissionOverrides()
+    {
+        return $this->hasMany(UserPermissionOverride::class);
+    }
+
     public function createdServiceOrders()
     {
         return $this->hasMany(ServiceOrder::class, 'created_by');
     }
 
-    /**
-     * Check if the user has a specific permission.
-     */
-    public function hasPermission(string $permission): bool
+    public function serviceOrderAssignments()
     {
-        if ($this->isMaster()) {
-            return true;
-        }
-
-        return in_array($permission, $this->profile->permissions ?? []);
+        return $this->hasMany(ServiceOrderAssignment::class);
     }
 
-    /**
-     * Check if the user is the Master Administrator.
-     */
+    public function isActiveAccount(): bool
+    {
+        return $this->active && is_null($this->suspended_at) && is_null($this->deleted_at);
+    }
+
+    public function isOwner(): bool
+    {
+        return (bool) $this->is_owner && $this->isActiveAccount();
+    }
+
     public function isMaster(): bool
     {
-        return $this->email === 'master@sinalac.com.br';
+        return $this->isOwner();
+    }
+
+    public function isRestrictedTechnical(): bool
+    {
+        return app(AuthorizationService::class)->isRestrictedTechnical($this);
+    }
+
+    public function hasPermission(string $permissionKey, ?string $requiredScope = null): bool
+    {
+        return app(AuthorizationService::class)->can($this, $permissionKey, $requiredScope);
+    }
+
+    public function permissionScope(string $permissionKey): string
+    {
+        return app(AuthorizationService::class)->effectiveScope($this, $permissionKey);
+    }
+
+    public function canViewFinancialData(): bool
+    {
+        return app(AuthorizationService::class)->canViewFinancialData($this);
     }
 }

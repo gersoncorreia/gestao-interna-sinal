@@ -1,2 +1,22 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /painel
+Disallow: /login
+Disallow: /admin
+Disallow: /equipe-e-permissoes
+Disallow: /command-center
+Disallow: /relatorios
+Disallow: /financeiro
+Disallow: /inteligencia
+Disallow: /crm
+Disallow: /clientes
+Disallow: /orcamentos
+Disallow: /pedidos
+Disallow: /pcp
+Disallow: /operacoes
+Disallow: /logistica
+Disallow: /os-tecnica
+Disallow: /documentos-tecnicos
+Disallow: /portal
+
+Sitemap: /sitemap.xml

@@ -1,0 +1,94 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\LandingSetting;
+use App\Models\Lead;
+use App\Models\User;
+use App\Services\NavigationService;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+class LandingAndNewLayoutTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DatabaseSeeder::class);
+    }
+
+    #[Test]
+    public function public_landing_page_loads_with_cms_content_and_submits_lead_to_crm(): void
+    {
+        $this->get(route('landing.home'))
+            ->assertOk()
+            ->assertSee('Placas de Sinalização Vertical');
+
+        $this->post(route('landing.lead'), [
+            'name' => 'Eng. Roberto Mendes',
+            'company_name' => 'Rodovias Norte S/A',
+            'whatsapp' => '(68) 99988-7766',
+            'email' => 'roberto@rodoviasnorte.demo',
+            'uf' => 'AC',
+            'service_type' => 'Sinalização Vertical + Implantação',
+            'interest' => '80 placas R-1 e R-19 para lote BR-364.',
+        ])->assertRedirect(route('landing.home') . '#contato');
+
+        $lead = Lead::where('name', 'Eng. Roberto Mendes')->first();
+        $this->assertNotNull($lead);
+        $this->assertEquals('Landing Page', $lead->origin);
+        $this->assertEquals('novo_lead', $lead->stage);
+        $this->assertEquals('AC', $lead->uf);
+    }
+
+    #[Test]
+    public function only_owner_can_access_site_cms_and_changes_reflect_immediately(): void
+    {
+        $owner = User::where('email', 'dono@demo.sinal.local')->firstOrFail();
+        $manager = User::where('email', 'gerente@demo.sinal.local')->firstOrFail();
+        $prod1 = User::where('email', 'producao1@demo.sinal.local')->firstOrFail();
+
+        $this->actingAs($owner)->get(route('admin.site-cms.index'))->assertOk();
+        $this->actingAs($manager)->get(route('admin.site-cms.index'))->assertForbidden();
+        $this->actingAs($prod1)->get(route('admin.site-cms.index'))->assertForbidden();
+
+        LandingSetting::first()->update(['hero_title' => 'Título Editado pelo CMS Ao Vivo']);
+        $this->get(route('landing.home'))->assertOk()->assertSee('Título Editado pelo CMS Ao Vivo');
+    }
+
+    #[Test]
+    public function top_navigation_pillars_respect_section_110_restrictions(): void
+    {
+        $nav = app(NavigationService::class);
+        $owner = User::where('email', 'dono@demo.sinal.local')->firstOrFail();
+        $prod1 = User::where('email', 'producao1@demo.sinal.local')->firstOrFail();
+
+        $ownerPillars = collect($nav->pillarsForUser($owner, 'dashboard'))->pluck('key')->all();
+        $this->assertEquals(['overview', 'commercial', 'signage', 'factory', 'finance_ai', 'admin'], $ownerPillars);
+
+        $prodPillars = collect($nav->pillarsForUser($prod1, 'dashboard'))->pluck('key')->all();
+        $this->assertEquals(['overview'], $prodPillars);
+    }
+
+    #[Test]
+    public function landing_page_exposes_favicon_open_graph_json_ld_and_sitemap(): void
+    {
+        $response = $this->get(route('landing.home'))->assertOk();
+        $response->assertSee('rel="icon"', false);
+        $response->assertSee('property="og:image"', false);
+        $response->assertSee('property="og:image:width" content="1200"', false);
+        $response->assertSee('name="twitter:card" content="summary_large_image"', false);
+        $response->assertSee('application/ld+json', false);
+        $response->assertSee('LocalBusiness', false);
+        $response->assertSee('FAQPage', false);
+
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+            ->assertSee('<urlset', false);
+    }
+}

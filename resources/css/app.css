@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap');
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -6,117 +7,217 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Space Grotesk', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
+    /* SINAL Industrial Signal Yellow */
     --color-primary: #FABB18;
-    /* Sinal Logo Yellow */
-    --color-secondary: #82868b;
-    --color-success: #28c76f;
-    --color-danger: #ea5455;
-    --color-warning: #ff9f43;
-    --color-info: #17a2b8;
+    --color-primary-ink: #0B0F19;
+    --color-secondary: #64748B;
+    --color-success: #10B981;
+    --color-danger: #F43F5E;
+    --color-warning: #F59E0B;
+    --color-info: #0EA5E9;
 
-    /* Dynamic Theme Colors */
-    --bg-main: var(--color-bg-light);
-    --bg-card: var(--color-card-light);
-    --border-main: var(--color-border-light);
-    --text-main: var(--color-text-dark);
-    --text-muted: var(--color-text-muted-light);
-
-    --color-bg-light: #f8f7fa;
-    --color-card-light: #ffffff;
-    --color-border-light: #dbdade;
-    --color-text-dark: #444050;
-    --color-text-muted-light: #6f6b7d;
-
-    --color-bg-dark: #25293c;
-    --color-card-dark: #2f3349;
-    --color-border-dark: #434968;
-    --color-text-muted-dark: #b6bee3;
+    /* Light Mode Tokens */
+    --bg-main: #F4F6F9;
+    --bg-card: #FFFFFF;
+    --bg-elevated: #F8FAFC;
+    --border-main: #E2E8F0;
+    --text-main: #0F172A;
+    --text-muted: #64748B;
 }
 
 [class~="dark"] {
-    --bg-main: var(--color-bg-dark);
-    --bg-card: var(--color-card-dark);
-    --border-main: var(--color-border-dark);
-    --text-main: #cfd3ec;
-    --text-muted: var(--color-text-muted-dark);
+    /* Industrial Carbon Dark Mode */
+    --bg-main: #0B0F19;
+    --bg-card: #111827;
+    --bg-elevated: #161F30;
+    --border-main: rgba(255, 255, 255, 0.08);
+    --text-main: #F1F5F9;
+    --text-muted: #94A3B8;
 }
 
 @layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
     body {
-        @apply bg-[var(--bg-main)] text-[var(--text-main)] transition-colors duration-300;
+        @apply bg-[var(--bg-main)] text-[var(--text-main)] font-sans antialiased transition-colors duration-200;
+    }
+
+    h1, h2, h3, .font-display {
+        font-family: var(--font-display);
+        letter-spacing: -0.02em;
     }
 }
 
-.card-v {
-    @apply bg-[var(--bg-card)] border border-[var(--border-main)] rounded-lg shadow-sm overflow-hidden transition-colors duration-300;
+/* Alto contraste garantido em botões primários amarelos (WCAG AAA) */
+.bg-primary {
+    color: #0B0F19;
+}
+
+.bg-primary.text-white {
+    color: #0B0F19 !important;
 }
 
 .btn-primary {
-    @apply bg-primary hover:opacity-90 text-white px-4 py-2 rounded-md font-medium transition duration-150 ease-in-out shadow-sm;
+    @apply inline-flex items-center justify-center gap-2 bg-[#FABB18] hover:bg-[#e5a80d] text-[#0B0F19] font-bold px-4 py-2.5 rounded-xl transition-all duration-150 shadow-sm shadow-amber-500/20 active:scale-[0.98];
 }
 
-.modal-overlay {
-    @apply fixed inset-0 bg-black/60 backdrop-blur-md z-[200] flex items-center justify-center p-4 transition-all duration-300;
+.btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 bg-[var(--bg-card)] hover:border-primary/60 border border-[var(--border-main)] text-[var(--text-main)] font-semibold px-4 py-2.5 rounded-xl transition-all duration-150;
 }
 
-.modal-content {
-    @apply relative z-[210] bg-[var(--bg-card)] border border-[var(--border-main)] rounded-xl shadow-2xl w-full max-w-6xl max-h-[80vh] flex flex-col overflow-hidden transform transition-all duration-300;
+.card-v {
+    @apply bg-[var(--bg-card)] border border-[var(--border-main)] rounded-2xl shadow-sm transition-all duration-200;
 }
 
-.modal-sticky-header {
-    @apply sticky top-0 z-[220] bg-[var(--bg-card)] border-b border-[var(--border-main)] py-4 px-6 flex justify-between items-center shadow-md transition-colors;
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
 }
 
-.modal-body {
-    @apply flex-grow overflow-y-auto p-6;
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
 }
 
-.modal-footer {
-    @apply sticky bottom-0 z-[220] bg-[var(--bg-card)] border-t border-[var(--border-main)] py-4 px-6 flex justify-end gap-3 transition-colors;
-    box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }
 
-/* Custom Animations */
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.industrial-grid-bg {
+    background-image:
+        linear-gradient(to right, rgba(250, 187, 24, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(250, 187, 24, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
 }
 
-@keyframes zoomIn {
-    from {
-        opacity: 0;
-        transform: scale(0.95);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+/* ==================== LANDING EDITORIAL SWISS ANIMATIONS ==================== */
+.reveal,
+.reveal-up,
+.reveal-left,
+.reveal-right,
+.reveal-scale {
+    opacity: 0;
+    filter: blur(4px);
+    transition:
+        opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform, filter;
 }
 
-.animate-fade-in-up {
-    animation: fadeInUp 0.4s ease-out forwards;
+.reveal,
+.reveal-up {
+    transform: translateY(48px);
 }
 
-.animate-zoom-in {
-    animation: zoomIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+.reveal-left {
+    transform: translateX(-72px);
 }
 
-/* Page Transition Wrapper */
-.page-transition {
-    @apply opacity-0 translate-y-4 transition-all duration-500 ease-out;
+.reveal-right {
+    transform: translateX(72px);
 }
 
-.page-transition.page-ready {
-    @apply opacity-100 translate-y-0;
+.reveal-scale {
+    transform: scale(0.9) translateY(36px);
+}
+
+.reveal.is-visible,
+.reveal-up.is-visible,
+.reveal-left.is-visible,
+.reveal-right.is-visible,
+.reveal-scale.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+}
+
+.stagger-1 { transition-delay: 90ms; }
+.stagger-2 { transition-delay: 180ms; }
+.stagger-3 { transition-delay: 270ms; }
+.stagger-4 { transition-delay: 360ms; }
+.stagger-5 { transition-delay: 450ms; }
+.stagger-6 { transition-delay: 540ms; }
+
+/* Botão Premium com Reflexo Luminoso (Shine) e Elevação Suave */
+.btn-landing-primary {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, background-color 0.25s ease;
+}
+
+.btn-landing-primary::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    transform: skewX(-22deg);
+    transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-landing-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px -8px rgba(250, 187, 24, 0.45);
+}
+
+.btn-landing-primary:hover::after {
+    left: 150%;
+}
+
+.btn-landing-primary:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+.btn-landing-outline {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+}
+
+.btn-landing-outline:hover {
+    transform: translateY(-3px);
+    background-color: rgba(250, 187, 24, 0.12);
+    border-color: #FABB18;
+}
+
+/* Cards interativos com elevação suave */
+.card-lift {
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.3s ease, background-color 0.35s ease;
+}
+
+.card-lift:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 22px 44px -18px rgba(11, 12, 15, 0.35);
+}
+
+@keyframes marqueeScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+.marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marqueeScroll 32s linear infinite;
+}
+
+.marquee-track:hover {
+    animation-play-state: paused;
+}
+
+@keyframes subtleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+.animate-float-slow {
+    animation: subtleFloat 6s ease-in-out infinite;
 }
