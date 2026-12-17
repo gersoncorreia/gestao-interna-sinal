@@ -366,12 +366,12 @@
                         const cat = btn.dataset.galleryFilter;
                         filterBtns.forEach((b) => {
                             const active = b === btn;
-                            b.classList.toggle('bg-[#0B0C0F]', active);
-                            b.classList.toggle('text-[#FABB18]', active);
-                            b.classList.toggle('border-[#0B0C0F]', active);
-                            b.classList.toggle('bg-white', !active);
-                            b.classList.toggle('text-zinc-600', !active);
-                            b.classList.toggle('border-black/15', !active);
+                            b.classList.toggle('bg-[#FABB18]', active);
+                            b.classList.toggle('text-[#0B0C0F]', active);
+                            b.classList.toggle('border-[#FABB18]', active);
+                            b.classList.toggle('bg-white/[0.04]', !active);
+                            b.classList.toggle('text-zinc-300', !active);
+                            b.classList.toggle('border-white/15', !active);
                         });
 
                         visibleCards = [];
