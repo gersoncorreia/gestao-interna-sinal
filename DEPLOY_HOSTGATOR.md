@@ -121,3 +121,41 @@ Para ativá-lo no cPanel -> **Trabalhos Cron (Cron Jobs)**:
 3. Confirme que o DocumentRoot do subdomínio/domínio aponta para a pasta **`/public`** (nunca para a raiz do projeto).
 4. Após a apresentação ao cliente, recomenda-se suspender ou remover as contas `@demo.sinal.local` em **Administração -> Equipe & Permissões** e trocar a senha padrão das contas oficiais.
 5. O middleware global `SecurityHeadersMiddleware` ativa automaticamente `HSTS`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` e `Content-Security-Policy` sobre HTTPS.
+
+---
+
+## 9. Fluxo Oficial de Branches (`stage` -> `main` -> Produção)
+
+Para proteger o sistema em produção (`https://sinalac.com.br`) enquanto novas melhorias e ajustes são desenvolvidos:
+
+| Branch | Ambiente | Finalidade |
+|---|---|---|
+| `stage` | Desenvolvimento / Homologação | Branch padrão de trabalho diário. Todas as novas features, ajustes de layout e testes acontecem aqui primeiro. |
+| `main` | **Produção (`sinalac.com.br`)** | Recebe apenas código já testado e aprovado vindo da `stage`. É a única branch puxada pelo servidor de produção (`/home1/fran0352/sinal-app`). |
+
+### Rotina de Publicação (Stage -> Produção)
+1. **Desenvolver e testar na `stage`:**
+   ```bash
+   git checkout stage
+   # implementar, rodar npm run build e php artisan test
+   git add . && git commit -m "feat: ..."
+   git push origin stage
+   ```
+2. **Promover para Produção (`main`) somente após aprovação:**
+   ```bash
+   git checkout main
+   git merge --no-ff stage -m "release: promove melhorias validadas de stage para producao"
+   git push origin main
+   git checkout stage
+   ```
+3. **Atualizar no servidor HostGator (SSH):**
+   ```bash
+   cd /home1/fran0352/sinal-app
+   git pull origin main
+   rm -rf /home1/fran0352/public_html/build
+   cp -a /home1/fran0352/sinal-app/public/build /home1/fran0352/public_html/build
+   /usr/local/bin/php artisan migrate --force
+   /usr/local/bin/php artisan optimize:clear
+   /usr/local/bin/php artisan optimize
+   ```
+
