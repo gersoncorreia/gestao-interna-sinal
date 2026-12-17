@@ -36,7 +36,7 @@
     ] : null;
 @endphp
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="overflow-x-clip">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -159,7 +159,7 @@
         </div>
     </header>
 
-    <main>
+    <main class="overflow-x-clip">
         @yield('content')
     </main>
 

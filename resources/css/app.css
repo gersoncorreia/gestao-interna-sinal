@@ -242,6 +242,17 @@
     background-color: rgba(245, 158, 11, 0.6);
 }
 
+/* Previne qualquer vazamento lateral no mobile (especialmente animações reveal-left/reveal-right) */
+html,
+body {
+    overflow-x: clip;
+    max-width: 100%;
+}
+
+section {
+    overflow-x: clip;
+}
+
 /* Previne zoom automático indesejado no iOS Safari ao tocar em campos de formulário */
 @media (max-width: 767px) {
     input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),

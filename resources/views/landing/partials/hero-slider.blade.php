@@ -13,8 +13,8 @@
 
     <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-8 my-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         <!-- COLUNA ESQUERDA: CONTEÚDO DOS SLIDES (GRID OVERLAY = ALTURA 100% FIXA, ZERO SALTO) + CONTROLES -->
-        <div class="lg:col-span-7 flex flex-col justify-between hero-reveal reveal-left">
-            <div class="grid items-center">
+        <div class="lg:col-span-7 min-w-0 flex flex-col justify-between hero-reveal reveal-left">
+            <div class="grid items-center min-w-0">
                 @foreach ($slides as $idx => $slide)
                     @php
                         $meta = is_array($slide->meta) ? $slide->meta : [];
@@ -32,7 +32,7 @@
                             </div>
                         @endif
 
-                        <h1 class="font-display font-bold text-3xl sm:text-5xl lg:text-[50px] leading-[1.06] tracking-tight text-white">
+                        <h1 class="font-display font-bold text-3xl sm:text-5xl lg:text-[50px] leading-[1.06] tracking-tight text-white break-words">
                             {{ $slide->title }}
                         </h1>
 
@@ -89,7 +89,7 @@
         </div>
 
         <!-- COLUNA DIREITA: FRAME EDITORIAL COMPACTO COM CROSSFADE DAS IMAGENS DOS SLIDES -->
-        <div class="lg:col-span-5 hero-reveal reveal-right">
+        <div class="lg:col-span-5 min-w-0 hero-reveal reveal-right">
             <div class="relative aspect-[4/3] max-h-[410px] w-full rounded-md overflow-hidden border border-white/15 bg-[#12151C] shadow-2xl">
                 @foreach ($slides as $idx => $slide)
                     <div data-slide-img class="absolute inset-0 transition-all duration-700 ease-out {{ $idx === 0 ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none' }}">
