@@ -25,3 +25,7 @@ Homestead.yaml
 Thumbs.db
 usuarios_senhas_locais.txt
 database/*.sql
+id_rsa
+id_rsa.pub
+*.pem
+*.ppk
