@@ -173,6 +173,86 @@
             </div>
         @endif
 
+        {{-- 2B. GALERIA DE FOTOS & SERVIÇOS ENTREGUES (EXCLUSIVO SINALIZAÇÃO E GRÁFICA) --}}
+        @if (in_array($activeTab, ['sinalizacao', 'grafica'], true))
+            <div class="bg-[var(--bg-card)] border border-[var(--border-main)] rounded-xl p-5 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border-main)] pb-3">
+                    <div>
+                        <h2 class="font-black text-base text-[var(--text-main)]">
+                            Galeria de Fotos &amp; Serviços Entregues — {{ \App\Models\LandingBlock::PAGE_KEYS[$activeTab] }}
+                        </h2>
+                        <p class="text-xs text-[var(--text-muted)]">Suba fotos reais das obras ou materiais produzidos. As categorias criam automaticamente os filtros da galeria com Lightbox em tela cheia.</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-md bg-primary/15 text-primary text-xs font-black">{{ $galleryItems->count() }} foto(s)</span>
+                </div>
+
+                {{-- Miniaturas da Galeria --}}
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    @foreach ($galleryItems as $gItem)
+                        <div class="rounded-lg bg-[var(--bg-main)] border border-[var(--border-main)] overflow-hidden flex flex-col {{ $gItem->active ? '' : 'opacity-50' }}">
+                            <div class="relative aspect-[4/3] bg-black/40">
+                                <img src="{{ $gItem->resolvedImageUrl() }}" alt="{{ $gItem->title }}" class="w-full h-full object-cover">
+                                <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/75 text-[10px] font-mono font-bold text-primary">
+                                    {{ $gItem->badge ?: 'Galeria' }}
+                                </span>
+                                <span class="absolute top-2 right-2 px-2 py-0.5 rounded text-[10px] font-bold {{ $gItem->active ? 'bg-emerald-500/80 text-white' : 'bg-zinc-700 text-zinc-200' }}">
+                                    {{ $gItem->active ? 'Ativo' : 'Oculto' }}
+                                </span>
+                            </div>
+                            <div class="p-3 flex-1 flex flex-col justify-between space-y-2.5">
+                                <div>
+                                    <div class="font-bold text-xs text-[var(--text-main)] line-clamp-2">{{ $gItem->title }}</div>
+                                    <div class="text-[11px] text-[var(--text-muted)] mt-1 line-clamp-2">{{ $gItem->description }}</div>
+                                </div>
+                                <div class="flex items-center justify-between gap-1 pt-2 border-t border-[var(--border-main)]">
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" wire:click="moveSlide({{ $gItem->id }}, 'up')" class="px-1.5 py-1 rounded bg-[var(--bg-card)] border border-[var(--border-main)] text-[10px] text-[var(--text-main)] cursor-pointer">↑</button>
+                                        <button type="button" wire:click="moveSlide({{ $gItem->id }}, 'down')" class="px-1.5 py-1 rounded bg-[var(--bg-card)] border border-[var(--border-main)] text-[10px] text-[var(--text-main)] cursor-pointer">↓</button>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" wire:click="editGalleryItem({{ $gItem->id }})" class="px-2 py-1 rounded bg-primary/15 text-primary text-[10px] font-bold cursor-pointer">Editar</button>
+                                        <button type="button" wire:click="toggleBlock({{ $gItem->id }})" class="px-2 py-1 rounded bg-[var(--bg-card)] border border-[var(--border-main)] text-[10px] text-[var(--text-muted)] cursor-pointer">{{ $gItem->active ? 'Ocultar' : 'Ativar' }}</button>
+                                        <button type="button" wire:click="deleteBlock({{ $gItem->id }})" wire:confirm="Remover esta foto da galeria?" class="px-2 py-1 rounded bg-rose-500/15 text-rose-400 text-[10px] font-bold cursor-pointer">✕</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                {{-- Formulário Criar / Editar Item da Galeria --}}
+                <div class="p-4 rounded-lg bg-[var(--bg-main)] border border-[var(--border-main)] space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-black uppercase tracking-wider text-primary">
+                            {{ $editingGalleryId ? 'Editando Foto #' . $editingGalleryId : '+ Adicionar Foto na Galeria' }}
+                        </h3>
+                        @if ($editingGalleryId)
+                            <button type="button" wire:click="cancelGalleryEdit" class="text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer">Cancelar edição</button>
+                        @endif
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <input wire:model="galleryCategory" type="text" placeholder="Categoria / Filtro * (ex: {{ $activeTab === 'grafica' ? 'Fachadas ACM, Frotas, Impressão UV' : 'Vertical, Horizontal, Implantação' }})" class="rounded-lg bg-[var(--bg-card)] border border-[var(--border-main)] px-3 py-2 text-xs text-[var(--text-main)]">
+                        <input wire:model="galleryTitle" type="text" placeholder="Título do projeto / serviço *" class="rounded-lg bg-[var(--bg-card)] border border-[var(--border-main)] px-3 py-2 text-xs text-[var(--text-main)]">
+                        <input wire:model="galleryLocation" type="text" placeholder="Local / Escopo (ex: BR-364 · AC)" class="rounded-lg bg-[var(--bg-card)] border border-[var(--border-main)] px-3 py-2 text-xs text-[var(--text-main)]">
+                    </div>
+
+                    <textarea wire:model="galleryDescription" rows="2" placeholder="Descrição técnica que aparece no card e no Lightbox *" class="w-full rounded-lg bg-[var(--bg-card)] border border-[var(--border-main)] px-3 py-2 text-xs text-[var(--text-main)]"></textarea>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                        <div class="text-xs text-[var(--text-muted)]">
+                            <label class="font-bold text-[var(--text-main)] mr-2">Foto (JPG/PNG/WEBP até 4MB):</label>
+                            <input wire:model="galleryImageUpload" type="file" accept=".jpg,.jpeg,.png,.webp" class="text-xs">
+                            @error('galleryImageUpload') <div class="text-rose-400 mt-1">{{ $message }}</div> @enderror
+                        </div>
+                        <button type="button" wire:click="saveGalleryItem" class="px-5 py-2.5 rounded-lg bg-primary text-[#0B0F19] text-xs font-black hover:opacity-90 transition cursor-pointer">
+                            {{ $editingGalleryId ? 'Atualizar Foto' : '+ Adicionar à Galeria' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         {{-- 3. BLOCOS DE CONTEÚDO DA PÁGINA ATIVA (SERVIÇOS, MATERIAIS, ETAPAS, PORTFÓLIO, FAQ) --}}
         <div class="bg-[var(--bg-card)] border border-[var(--border-main)] rounded-xl p-5 space-y-5">
             <div class="border-b border-[var(--border-main)] pb-3">

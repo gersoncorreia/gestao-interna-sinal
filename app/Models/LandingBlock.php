@@ -14,6 +14,7 @@ class LandingBlock extends Model
 
     public const SECTION_TYPES = [
         'hero_slide' => 'Slide do Carrossel Hero',
+        'gallery' => 'Galeria de Fotos & Serviços',
         'service' => 'Soluções / Serviços',
         'material' => 'Materiais, Tecnologia & Normas',
         'step' => 'Processo (Passo a Passo)',

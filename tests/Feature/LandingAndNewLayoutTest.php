@@ -26,21 +26,25 @@ class LandingAndNewLayoutTest extends TestCase
     {
         $this->get(route('landing.home'))
             ->assertOk()
+            ->assertSee('Início')
             ->assertSee('01. Sinalização')
             ->assertSee('02. Gráfica')
-            ->assertSee('data-hero-slider', false);
+            ->assertSee('data-hero-slider', false)
+            ->assertDontSee('id="galeria"', false);
 
         $this->get(route('landing.sinalizacao'))
             ->assertOk()
             ->assertSee('Placas de Sinalização Vertical')
             ->assertSee('Sinalização Horizontal')
-            ->assertSee('data-hero-slider', false);
+            ->assertSee('data-hero-slider', false)
+            ->assertSee('id="galeria"', false);
 
         $this->get(route('landing.grafica'))
             ->assertOk()
             ->assertSee('Impressão Digital em Grandes Formatos')
             ->assertSee('Fachadas em ACM')
-            ->assertSee('data-hero-slider', false);
+            ->assertSee('data-hero-slider', false)
+            ->assertSee('id="galeria"', false);
 
         $this->post(route('landing.lead'), [
             'name' => 'Eng. Roberto Mendes',

@@ -40,10 +40,13 @@
                             {{ $slide->description }}
                         </p>
 
+                        @php
+                            $cleanCtaLabel = trim(str_replace('→', '', $ctaLabel));
+                        @endphp
                         <div data-slider-pause class="flex flex-wrap items-center gap-3 pt-2">
                             <a href="{{ $ctaUrl }}"
                                class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-md bg-[#FABB18] text-[#0B0C0F] text-xs font-bold uppercase tracking-wider hover:bg-[#e7a90a] transition shadow-lg shadow-[#FABB18]/15 group">
-                                <span>{{ $ctaLabel }}</span>
+                                <span>{{ $cleanCtaLabel }}</span>
                                 <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
                             </a>
 
