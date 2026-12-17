@@ -20,8 +20,8 @@
         </div>
     @endif
 
-    {{-- 4 ABAS DE GESTÃO (3 PÁGINAS + GLOBAL/SEO) --}}
-    <div class="flex flex-wrap items-center gap-2 border-b border-[var(--border-main)] pb-3">
+    {{-- 4 ABAS DE GESTÃO (3 PÁGINAS + GLOBAL/SEO — ROLÁVEL NO MOBILE) --}}
+    <div class="flex items-center gap-2 overflow-x-auto flex-nowrap sm:flex-wrap border-b border-[var(--border-main)] pb-3 no-scrollbar">
         @foreach ([
             'home' => '1. Página Principal (/)',
             'sinalizacao' => '2. Página Sinalização (/sinalizacao)',
@@ -29,7 +29,7 @@
             'global' => '4. Global, Contatos & SEO',
         ] as $tabKey => $tabLabel)
             <button type="button" wire:click="switchTab('{{ $tabKey }}')"
-                    class="px-4 py-2.5 rounded-lg text-xs font-black transition cursor-pointer {{ $activeTab === $tabKey ? 'bg-primary text-[#0B0F19] shadow-sm' : 'bg-[var(--bg-card)] border border-[var(--border-main)] text-[var(--text-muted)] hover:text-[var(--text-main)]' }}">
+                    class="whitespace-nowrap shrink-0 px-4 py-2.5 rounded-lg text-xs font-black transition cursor-pointer {{ $activeTab === $tabKey ? 'bg-primary text-[#0B0F19] shadow-sm' : 'bg-[var(--bg-card)] border border-[var(--border-main)] text-[var(--text-muted)] hover:text-[var(--text-main)]' }}">
                 {{ $tabLabel }}
             </button>
         @endforeach

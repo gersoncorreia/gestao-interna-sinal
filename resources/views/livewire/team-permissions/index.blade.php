@@ -291,7 +291,7 @@
                         @endif
                     </div>
 
-                    <div class="md:col-span-2 p-4 rounded-lg bg-[var(--bg-main)] border border-[var(--border-main)] max-h-[420px] overflow-y-auto">
+                    <div class="md:col-span-2 p-4 rounded-lg bg-[var(--bg-main)] border border-[var(--border-main)] max-h-[420px] overflow-y-auto overflow-x-auto">
                         <div class="text-xs font-bold uppercase text-[var(--text-muted)] mb-2">Permissões Efetivas e Origem</div>
                         <table class="w-full text-xs">
                             <tbody class="divide-y divide-[var(--border-main)]">

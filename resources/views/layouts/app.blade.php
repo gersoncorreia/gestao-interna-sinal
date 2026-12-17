@@ -108,9 +108,9 @@
                     </div>
                 </div>
 
-                <!-- Botão Mobile -->
+                <!-- Botão Mobile (alvo de toque 44x44px) -->
                 <button @click="mobileMenu = !mobileMenu" type="button"
-                    class="lg:hidden p-2 rounded-xl bg-[var(--bg-main)] border border-[var(--border-main)] text-[var(--text-main)]" aria-label="Menu">
+                    class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-[var(--bg-main)] border border-[var(--border-main)] text-[var(--text-main)]" aria-label="Menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
             </div>
