@@ -12,9 +12,9 @@
     <div class="pointer-events-none absolute inset-0 opacity-[0.06]" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 64px 64px;"></div>
 
     <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-8 my-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-        <!-- COLUNA ESQUERDA: CONTEÚDO DOS SLIDES + CONTROLES -->
-        <div class="lg:col-span-7 space-y-6 hero-reveal reveal-left">
-            <div class="min-h-[290px] sm:min-h-[310px] flex flex-col justify-center">
+        <!-- COLUNA ESQUERDA: CONTEÚDO DOS SLIDES (GRID OVERLAY = ALTURA 100% FIXA, ZERO SALTO) + CONTROLES -->
+        <div class="lg:col-span-7 flex flex-col justify-between hero-reveal reveal-left">
+            <div class="grid items-center">
                 @foreach ($slides as $idx => $slide)
                     @php
                         $meta = is_array($slide->meta) ? $slide->meta : [];
@@ -23,7 +23,8 @@
                         $ctaSecLabel = $meta['cta_secondary_label'] ?? null;
                         $ctaSecUrl = $meta['cta_secondary_url'] ?? null;
                     @endphp
-                    <div data-slide-text class="space-y-5 transition-all duration-500 {{ $idx === 0 ? 'opacity-100 translate-y-0' : 'hidden opacity-0 translate-y-3' }}">
+                    <div data-slide-text
+                         class="col-start-1 row-start-1 space-y-5 py-2 transition-all duration-500 ease-out {{ $idx === 0 ? 'opacity-100 translate-y-0 visible' : 'opacity-0 translate-y-3 invisible pointer-events-none' }}">
                         @if ($slide->badge)
                             <div class="inline-flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.22em] text-[#FABB18]">
                                 <span class="w-8 h-[1px] bg-[#FABB18]"></span>
@@ -31,7 +32,7 @@
                             </div>
                         @endif
 
-                        <h1 class="font-display font-bold text-3xl sm:text-5xl lg:text-[52px] leading-[1.06] tracking-tight text-white">
+                        <h1 class="font-display font-bold text-3xl sm:text-5xl lg:text-[50px] leading-[1.06] tracking-tight text-white">
                             {{ $slide->title }}
                         </h1>
 
@@ -39,7 +40,7 @@
                             {{ $slide->description }}
                         </p>
 
-                        <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <div data-slider-pause class="flex flex-wrap items-center gap-3 pt-2">
                             <a href="{{ $ctaUrl }}"
                                class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-md bg-[#FABB18] text-[#0B0C0F] text-xs font-bold uppercase tracking-wider hover:bg-[#e7a90a] transition shadow-lg shadow-[#FABB18]/15 group">
                                 <span>{{ $ctaLabel }}</span>
@@ -57,9 +58,9 @@
                 @endforeach
             </div>
 
-            <!-- CONTROLES DO CARROSSEL (SETAS + DOTS + CONTADOR) -->
+            <!-- CONTROLES DO CARROSSEL (POSIÇÃO 100% ESTÁVEL, NÃO SOBE NEM DESCE) -->
             @if ($slides->count() > 1)
-                <div class="flex items-center justify-between gap-4 pt-4 border-t border-white/10 max-w-xl">
+                <div data-slider-pause class="flex items-center justify-between gap-4 mt-6 pt-4 border-t border-white/10 max-w-xl">
                     <div class="flex items-center gap-2">
                         <button type="button" data-slide-prev aria-label="Slide anterior"
                                 class="w-10 h-10 rounded-md border border-white/15 bg-white/[0.04] hover:border-[#FABB18] hover:text-[#FABB18] flex items-center justify-center text-sm transition cursor-pointer">

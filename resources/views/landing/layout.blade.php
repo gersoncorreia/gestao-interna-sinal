@@ -235,11 +235,13 @@
 
                     textSlides.forEach((el, i) => {
                         const active = i === current;
-                        el.classList.toggle('hidden', !active);
-                        if (active) {
-                            el.classList.remove('opacity-0', 'translate-y-3');
-                            el.classList.add('opacity-100', 'translate-y-0');
-                        }
+                        el.classList.toggle('opacity-100', active);
+                        el.classList.toggle('translate-y-0', active);
+                        el.classList.toggle('visible', active);
+                        el.classList.toggle('opacity-0', !active);
+                        el.classList.toggle('translate-y-3', !active);
+                        el.classList.toggle('invisible', !active);
+                        el.classList.toggle('pointer-events-none', !active);
                     });
 
                     imgSlides.forEach((el, i) => {
@@ -266,7 +268,7 @@
 
                 function startAuto() {
                     stopAuto();
-                    timer = setInterval(() => goTo(current + 1), 6500);
+                    timer = setInterval(() => goTo(current + 1), 4200);
                 }
 
                 function stopAuto() {
@@ -280,8 +282,11 @@
                 nextBtn?.addEventListener('click', () => { goTo(current + 1); startAuto(); });
                 dots.forEach((dot, i) => dot.addEventListener('click', () => { goTo(i); startAuto(); }));
 
-                root.addEventListener('mouseenter', stopAuto);
-                root.addEventListener('mouseleave', startAuto);
+                // Pausa apenas ao passar o mouse sobre os controles ou botões CTA (nunca trava pelo cursor parado na tela)
+                root.querySelectorAll('[data-slider-pause]').forEach((zone) => {
+                    zone.addEventListener('mouseenter', stopAuto);
+                    zone.addEventListener('mouseleave', startAuto);
+                });
 
                 goTo(0);
                 startAuto();
